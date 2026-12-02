@@ -16,6 +16,9 @@
 <div style="position:fixed;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:100;">
   <button onclick="setState('running')">▶ Running</button>
   <button onclick="setState('idle')">⏸ Idle</button>
+  <button onclick="setState('idle_delay')">⏲ Idle +3h</button>
+  <button onclick="setState('idle_door')">🚪 Idle door open</button>
+  <button onclick="setState('delayed')">⏲ Delayed</button>
   <button onclick="setState('finished')">✓ Finished</button>
   <button onclick="setState('aborted')">⚠ Aborted</button>
   <button onclick="setState('warnings')">⚠ Warnings</button>
@@ -52,6 +55,12 @@
     ['binary_sensor', 'rinse_aid_nearly_empty', 'rinse_aid_nearly_empty'],
     ['binary_sensor', 'remote_control',         'remote_control'],
     ['button',        'stop_program',           'stop_program'],
+    ['button',        'start_program',          'start_program'],
+    ['number',        'start_delay',            'start_delay'],
+    ['sensor',        'energy_forecast',        'energy_forecast'],
+    ['sensor',        'water_forecast',         'water_forecast'],
+    ['binary_sensor', 'remote_start',           'remote_control_start_allowed'],
+    ['binary_sensor', 'connected',              'connected'],
   ];
 
   const DEVICE_ID_MAIN = 'dev_lavavajillas_main';
@@ -77,6 +86,12 @@
     'binary_sensor.lavavajillas_remote_control':  { state: 'on',      attributes: {} },
     'binary_sensor.lavavajillas_rinse_aid_nearly_empty': { state: 'off', attributes: {} },
     'binary_sensor.lavavajillas_salt_nearly_empty':      { state: 'off', attributes: {} },
+    'button.lavavajillas_start_program':          { state: 'unknown', attributes: {} },
+    'number.lavavajillas_start_delay':            { state: '0',  attributes: {} },
+    'sensor.lavavajillas_energy_forecast':        { state: '63', attributes: {} },
+    'sensor.lavavajillas_water_forecast':         { state: '65', attributes: {} },
+    'binary_sensor.lavavajillas_remote_start':    { state: 'on', attributes: {} },
+    'binary_sensor.lavavajillas_connected':       { state: 'on', attributes: {} },
   };
 
   const SCENARIOS = {
@@ -89,6 +104,23 @@
       'sensor.lavavajillas_program_progress':    { state: '0' },
       'sensor.lavavajillas_program_finish_time': { state: '0' },
       'select.lavavajillas_active_program':      { state: 'unavailable' },
+    },
+    idle_delay: {
+      'sensor.lavavajillas_operation_state':     { state: 'Ready' },
+      'sensor.lavavajillas_program_progress':    { state: '0' },
+      'sensor.lavavajillas_program_finish_time': { state: '0' },
+      'select.lavavajillas_active_program':      { state: 'unavailable' },
+      'number.lavavajillas_start_delay':         { state: '180' },
+    },
+    idle_door: {
+      'sensor.lavavajillas_operation_state':     { state: 'Ready' },
+      'sensor.lavavajillas_program_progress':    { state: '0' },
+      'select.lavavajillas_active_program':      { state: 'unavailable' },
+      'sensor.lavavajillas_door':                { state: 'Open' },
+    },
+    delayed: {
+      'sensor.lavavajillas_operation_state':     { state: 'delayed_start' },
+      'sensor.lavavajillas_program_progress':    { state: '0' },
     },
     finished: {
       'sensor.lavavajillas_operation_state':  { state: 'Finished' },

@@ -37,6 +37,18 @@ const I18N = {
     controls_title: 'Controls',
     show_all: 'Show all',
     select_device_hint: 'Open the editor and pick a Bosch dishwasher device to start.',
+    start: '▶ START',
+    start_at: '▶ START AT',
+    delay: 'Start',
+    delay_now: 'Now',
+    energy: 'Energy',
+    water: 'Water',
+    forecast_hint: 'expected',
+    why_door: 'Close the door to start',
+    why_remote: 'Enable remote start on the dishwasher',
+    why_program: 'Pick a program',
+    why_offline: 'Dishwasher offline',
+    cancel_delay: '⏹ CANCEL',
   },
   es: {
     controls: 'CONTROLES',
@@ -73,6 +85,18 @@ const I18N = {
     controls_title: 'Controles',
     show_all: 'Mostrar todo',
     select_device_hint: 'Abre el editor y elige un lavavajillas Bosch para empezar.',
+    start: '▶ INICIAR',
+    start_at: '▶ INICIAR A LAS',
+    delay: 'Inicio',
+    delay_now: 'Ahora',
+    energy: 'Energía',
+    water: 'Agua',
+    forecast_hint: 'previsto',
+    why_door: 'Cierra la puerta para iniciar',
+    why_remote: 'Activa el inicio remoto en el lavavajillas',
+    why_program: 'Elige un programa',
+    why_offline: 'Lavavajillas desconectado',
+    cancel_delay: '⏹ CANCELAR',
   },
 };
 
@@ -86,6 +110,8 @@ const SENSOR_DEFS = [
   { key: 'rinse_warning', icon: '💧', labelKey: 'rinse_aid' },
   { key: 'remote_control',icon: '📡', labelKey: 'remote'    },
   { key: 'connected',     icon: '🔗', labelKey: 'connected' },
+  { key: 'energy_forecast', icon: '⚡', labelKey: 'energy'  },
+  { key: 'water_forecast',  icon: '🚰', labelKey: 'water'   },
 ];
 
 // All controls that can appear in the controls section.
@@ -96,6 +122,7 @@ const CONTROL_DEFS = [
   { key: 'power',            type: 'toggle', icon: '⏻', labelKey: 'power'      },
   { key: 'selected_program', type: 'select', icon: '',   labelKey: null         },
   { key: 'stop_program',     type: 'button', icon: '',   labelKey: 'stop'       },
+  { key: 'start_program',    type: 'start',  icon: '▶',  labelKey: 'start'      },
   { key: 'vario_speed',      type: 'toggle', icon: '⚡', labelKey: 'turbo'     },
   { key: 'silence_on_demand',type: 'toggle', icon: '🔇', labelKey: 'silence'   },
   { key: 'extra_dry',        type: 'toggle', icon: '🌡', labelKey: 'extra_dry' },
@@ -104,7 +131,10 @@ const CONTROL_DEFS = [
 ];
 
 const DEFAULT_SENSORS  = SENSOR_DEFS.map(d => d.key);
-const DEFAULT_CONTROLS = ['power', 'selected_program', 'stop_program', 'vario_speed', 'silence_on_demand', 'extra_dry', 'half_load'];
+const DEFAULT_CONTROLS = ['power', 'selected_program', 'stop_program', 'start_program', 'vario_speed', 'silence_on_demand', 'extra_dry', 'half_load'];
+
+// Quick delay presets, in hours, for the start row.
+const DELAY_PRESETS_H = [0, 1, 2, 3, 4, 6, 8];
 
 // Maps Home Connect program keys to display labels.
 const PROGRAM_NAMES = {
@@ -153,6 +183,11 @@ const CAPABILITIES = {
   connected:           { domain: 'binary_sensor', translationKey: 'connected'              },
   start_in_relative:   { domain: 'sensor',        translationKey: 'start_in_relative'      },
   stop_program:        { domain: 'button',        translationKey: 'stop_program'           },
+  start_program:       { domain: 'button',        translationKey: 'start_program'          },
+  start_delay:         { domain: 'number',        translationKey: 'start_delay'            },
+  energy_forecast:     { domain: 'sensor',        translationKey: 'energy_forecast'        },
+  water_forecast:      { domain: 'sensor',        translationKey: 'water_forecast'         },
+  remote_start:        { domain: 'binary_sensor', translationKey: 'remote_control_start_allowed' },
 };
 
 class BoschDishwasherCard extends LitElement {
@@ -403,8 +438,76 @@ class BoschDishwasherCard extends LitElement {
             <span class="sensor-value">${on ? this._t('yes') : this._t('no')}</span>
           </div>`;
       }
+      case 'energy_forecast':
+      case 'water_forecast': {
+        const v = this._state(def.key);
+        if (!/^\d+(\.\d+)?$/.test(v)) return html``;   // hide until the appliance reports it
+        return html`
+          <div class="sensor" title="${this._t('forecast_hint')}">
+            <span class="sensor-icon">${def.icon}</span>
+            <span class="sensor-label">${this._t(def.labelKey)} <small>${this._t('forecast_hint')}</small></span>
+            <span class="sensor-value">${Math.round(Number(v))}%</span>
+          </div>`;
+      }
       default: return html``;
     }
+  }
+
+  // ── Start row (program start + delayed start) ──────────────────────
+  _delayMinutes() {
+    const n = parseInt(this._state('start_delay'), 10);
+    return Number.isNaN(n) ? 0 : n;
+  }
+
+  _setDelay(minutes) {
+    this._call('start_delay', 'set_value', { value: minutes });
+  }
+
+  // Why the dishwasher would refuse a start right now (null = it can start).
+  _startBlocker() {
+    if (this._state('connected') === 'off') return this._t('why_offline');
+    if (this._state('door').toLowerCase() === 'open') return this._t('why_door');
+    const rs = this._state('remote_start');
+    if (rs === 'off') return this._t('why_remote');
+    const p = this._state('selected_program');
+    if (!p || p === 'unknown' || p === 'unavailable') return this._t('why_program');
+    return null;
+  }
+
+  _renderStartRow(running, delayed) {
+    if (!this._entityId('start_program')) return html``;
+    if (running) return html``;
+    if (delayed) {
+      return html`
+        <div class="start-row">
+          <button class="ctrl-btn danger wide" @click=${() => this._call('stop_program', 'press')}>
+            ${this._t('cancel_delay')}
+          </button>
+        </div>`;
+    }
+    const delay   = this._delayMinutes();
+    const blocker = this._startBlocker();
+    const at = delay > 0
+      ? new Date(Date.now() + delay * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : null;
+    const hasDelay = !!this._entityId('start_delay');
+    return html`
+      ${hasDelay ? html`
+        <div class="delay-row">
+          <span class="delay-label">${this._t('delay')}</span>
+          ${DELAY_PRESETS_H.map(h => html`
+            <button class="chip ${delay === h * 60 ? 'active' : ''}" @click=${() => this._setDelay(h * 60)}>
+              ${h === 0 ? this._t('delay_now') : `+${h} h`}
+            </button>`)}
+        </div>` : ''}
+      <div class="start-row">
+        <button class="ctrl-btn start wide" ?disabled=${!!blocker}
+                @click=${() => this._call('start_program', 'press')}>
+          ${at ? html`${this._t('start_at')} ${at}` : this._t('start')}
+        </button>
+      </div>
+      ${blocker ? html`<div class="hint">${blocker}</div>` : ''}
+    `;
   }
 
   // ── Control renderer ───────────────────────────────────────────────
@@ -522,8 +625,9 @@ class BoschDishwasherCard extends LitElement {
 
     // Split controls: first row = power + program selector + stop; rest go to grid
     const firstRowKeys = ['power', 'selected_program', 'stop_program'];
+    const showStart = activeControls.some(d => d.key === 'start_program');
     const firstRow  = activeControls.filter(d => firstRowKeys.includes(d.key));
-    const gridCtrls = activeControls.filter(d => !firstRowKeys.includes(d.key));
+    const gridCtrls = activeControls.filter(d => !firstRowKeys.includes(d.key) && d.key !== 'start_program');
 
     return html`
       <ha-card>
@@ -559,6 +663,7 @@ class BoschDishwasherCard extends LitElement {
                   ${firstRow.map(d => this._renderControl(d, running))}
                 </div>
               ` : ''}
+              ${showStart ? this._renderStartRow(running, isDelayed) : ''}
               ${gridCtrls.length > 0 ? html`
                 <div class="controls-grid">
                   ${gridCtrls.map(d => this._renderControl(d, running))}
@@ -645,6 +750,20 @@ class BoschDishwasherCard extends LitElement {
     .ctrl-btn.danger { color: #ef4444; border-color: #ef444440; }
     .ctrl-btn.danger:hover:not(:disabled) { background: #ef444420; border-color: #ef4444; }
     .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .ctrl-btn.wide { width: 100%; padding: 8px 10px; font-weight: 700; letter-spacing: .5px; }
+    .ctrl-btn.start { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
+    .ctrl-btn.start:hover:not(:disabled) { background: #00b4d835; }
+    .start-row { display: flex; margin-bottom: 6px; }
+    .delay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
+    .delay-label { color: #8b949e; font-size: 11px; margin-right: 2px; }
+    .chip {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      color: #8b949e; font-size: 11px; padding: 3px 9px; cursor: pointer;
+    }
+    .chip:hover { border-color: #00b4d8; color: #00b4d8; }
+    .chip.active { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
+    .hint { color: #f59e0b; font-size: 11px; margin: -2px 0 6px; }
+    .sensor-label small { color: #444c56; font-size: 9px; }
     .ctrl-select {
       flex: 2; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
       color: #00b4d8; font-size: 11px; padding: 6px 8px; cursor: pointer; outline: none;
