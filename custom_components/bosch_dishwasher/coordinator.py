@@ -291,7 +291,7 @@ class HomeConnectApplianceCoordinator(
 
         if message.type == EventType.DISCONNECTED:
             data.info.connected = False
-            self.async_set_updated_data(data)
+            self.async_update_listeners()
             return
 
         if message.type in (EventType.CONNECTED, EventType.PAIRED):
@@ -359,7 +359,18 @@ class HomeConnectApplianceCoordinator(
 
         self._clear_stale_runtime_events(touched)
 
-        self.async_set_updated_data(data)
+        # Deliberately NOT async_set_updated_data(): that reschedules the
+        # periodic refresh, and while a program runs Home Connect pushes a
+        # progress event every minute — so the 30-min safety poll never
+        # fired and a missed SSE event (e.g. DoorState -> Closed) stayed
+        # wrong for the whole cycle. `data` is mutated in place.
+        self.async_update_listeners()
+
+        # OperationState transitions are where missed events hurt most
+        # (door shown open while running). Re-sync the full status then.
+        if EventKey.BSH_COMMON_STATUS_OPERATION_STATE in touched:
+            await self.async_request_refresh()
+
         if touched:
             self._async_dispatch_event_keys(touched)
 
@@ -504,10 +515,19 @@ class HomeConnectRuntimeData:
     async def _event_listener(self) -> None:
         """Long-lived task that consumes Home Connect SSE events."""
         backoff = EVENT_STREAM_RECONNECT_DELAY
+        resync = False
         while True:
             try:
                 async for message in self.client.stream_all_events():
                     backoff = EVENT_STREAM_RECONNECT_DELAY
+                    if resync:
+                        # Events emitted while the stream was down are not
+                        # replayed by Home Connect; pull the full state.
+                        resync = False
+                        for coordinator in list(
+                            self.appliance_coordinators.values()
+                        ):
+                            await coordinator.async_request_refresh()
                     await self._handle_event_message(message)
             except UnauthorizedError:
                 _LOGGER.warning("Home Connect SSE unauthorized; starting reauth")
@@ -519,6 +539,7 @@ class HomeConnectRuntimeData:
                     "Home Connect SSE rate-limited, retrying in %s s", delay
                 )
                 await asyncio.sleep(delay)
+                resync = True
             except HomeConnectError as err:
                 _LOGGER.warning(
                     "Home Connect SSE interrupted: %s; retrying in %s s",
@@ -527,12 +548,14 @@ class HomeConnectRuntimeData:
                 )
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, EVENT_STREAM_MAX_BACKOFF)
+                resync = True
             except asyncio.CancelledError:
                 raise
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Unexpected error in Home Connect event listener")
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, EVENT_STREAM_MAX_BACKOFF)
+                resync = True
 
     async def _handle_event_message(self, message: EventMessage) -> None:
         """Route an SSE message to the right coordinator and global listeners."""
