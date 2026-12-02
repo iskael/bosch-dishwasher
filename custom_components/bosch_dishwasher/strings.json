@@ -1,7 +1,5 @@
 {
-  "application_credentials": {
-    "description": "Create your Home Connect developer application at [the Home Connect Developer Portal]({applications_url}) and paste the **Client ID** and **Client Secret** here. The application's redirect URI must be set to `{redirect_url}`."
-  },
+  "application_credentials": {"description": "Create your Home Connect developer application at [the Home Connect Developer Portal]({applications_url}) and paste the **Client ID** and **Client Secret** here. The application's redirect URI must be set to `{redirect_url}`."},
   "config": {
     "abort": {
       "already_configured": "This Home Connect account is already configured.",
@@ -15,9 +13,7 @@
       "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
       "wrong_account": "Reauthenticate using the same Home Connect account."
     },
-    "create_entry": {
-      "default": "Successfully authenticated with Home Connect."
-    },
+    "create_entry": {"default": "Successfully authenticated with Home Connect."},
     "step": {
       "reauth_confirm": {
         "description": "The Bosch Dishwasher integration needs to re-authenticate your Home Connect account.",
@@ -32,7 +28,9 @@
     "select_program": {"message": "Could not select program: {error}"},
     "press_command": {"message": "Could not send command: {error}"},
     "stop_program": {"message": "Could not stop program: {error}"},
-    "unknown_program": {"message": "Unknown dishwasher program: {program}"}
+    "unknown_program": {"message": "Unknown dishwasher program: {program}"},
+    "no_selected_program": {"message": "Select a program before starting."},
+    "start_program": {"message": "Could not start the program: {error}"}
   },
   "entity": {
     "binary_sensor": {
@@ -48,7 +46,8 @@
       "partly_open_door": {"name": "Partly open door"},
       "pause_program": {"name": "Pause program"},
       "resume_program": {"name": "Resume program"},
-      "stop_program": {"name": "Stop program"}
+      "stop_program": {"name": "Stop program"},
+      "start_program": {"name": "Start program"}
     },
     "select": {
       "active_program": {
@@ -155,7 +154,9 @@
           "confirmed": "Confirmed"
         }
       },
-      "start_in_relative": {"name": "Scheduled start"}
+      "start_in_relative": {"name": "Scheduled start"},
+      "energy_forecast": {"name": "Energy forecast"},
+      "water_forecast": {"name": "Water forecast"}
     },
     "switch": {
       "power": {"name": "Power"},
@@ -169,6 +170,28 @@
       "hygiene_plus": {"name": "Hygiene+"},
       "eco_dry": {"name": "Eco dry"},
       "zeolite_dry": {"name": "Zeolite dry"}
+    },
+    "number": {
+      "start_delay": {"name": "Start delay"}
+    },
+    "event": {
+      "program_event": {
+        "name": "Program",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Finished",
+              "aborted": "Aborted"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "appliance_offline": {
+      "title": "{name} is offline",
+      "description": "The dishwasher has not been reachable through Home Connect since {since}. It has probably dropped off Wi-Fi: reconnect it from its Home Connect button or power-cycle it."
     }
   }
 }

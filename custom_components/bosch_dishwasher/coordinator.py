@@ -35,6 +35,7 @@ from aiohomeconnect.model.program import EnumerateProgram, ProgramDefinitionOpti
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -45,10 +46,19 @@ from .const import (
     API_DEFAULT_RETRY_AFTER,
     BSH_OPERATION_STATE_FINISHED,
     BSH_OPERATION_STATE_INACTIVE,
+    BSH_EVENT_STATE_PRESENT,
     BSH_OPERATION_STATE_READY,
     DISHWASHER_APPLIANCE_TYPE,
     DOMAIN,
+    OFFLINE_ISSUE_AFTER_HOURS,
+    OFFLINE_ISSUE_ID,
 )
+
+# One-off program events surfaced as an HA event entity.
+PROGRAM_EVENT_TYPES: dict[EventKey, str] = {
+    EventKey.BSH_COMMON_EVENT_PROGRAM_FINISHED: "finished",
+    EventKey.BSH_COMMON_EVENT_PROGRAM_ABORTED: "aborted",
+}
 
 # Event keys whose values become meaningless once a program is no longer
 # running. Home Connect does NOT push new values for these when the cycle
@@ -107,6 +117,14 @@ class HomeConnectApplianceData:
     # event keys (see _RELATIVE_TIME_EVENT_KEYS). Keeps TIMESTAMP-class
     # sensors stable across coordinator updates.
     computed_timestamps: dict[EventKey, datetime] = field(default_factory=dict)
+    # Last one-off program event ("finished"/"aborted") and a counter that
+    # grows each time one arrives, so the event entity fires exactly once.
+    last_program_event: str | None = None
+    program_event_seq: int = 0
+    # Delay (seconds) the "Start program" button sends as StartInRelative.
+    start_delay_s: int = 0
+    # When the appliance was first seen unreachable (None while connected).
+    offline_since: datetime | None = None
 
 
 class HomeConnectApplianceCoordinator(
@@ -182,6 +200,41 @@ class HomeConnectApplianceCoordinator(
                 if any(k in keys for k in context):
                     update_callback()
 
+    @callback
+    def _async_track_connectivity(self) -> None:
+        """Raise/clear a repair issue when the appliance stays unreachable.
+
+        An appliance that drops off Wi-Fi only shows up as a Connected sensor
+        going off; in 2026-08 one sat offline for 44 h unnoticed.
+        """
+        info = self.data.info
+        issue_id = OFFLINE_ISSUE_ID.format(ha_id=info.ha_id)
+        if info.connected:
+            if self.data.offline_since is not None:
+                self.data.offline_since = None
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        now = dt_util.utcnow()
+        if self.data.offline_since is None:
+            self.data.offline_since = now
+            return
+        hours = (now - self.data.offline_since).total_seconds() / 3600
+        if hours >= OFFLINE_ISSUE_AFTER_HOURS:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="appliance_offline",
+                translation_placeholders={
+                    "name": info.name or info.ha_id,
+                    "since": dt_util.as_local(self.data.offline_since).strftime(
+                        "%Y-%m-%d %H:%M"
+                    ),
+                },
+            )
+
     async def _async_update_data(self) -> HomeConnectApplianceData:
         """Refresh all dishwasher state from the API."""
         ha_id = self.data.info.ha_id
@@ -190,6 +243,7 @@ class HomeConnectApplianceCoordinator(
             self.data.info.connected = (
                 await self.client.get_specific_appliance(ha_id)
             ).connected
+            self._async_track_connectivity()
             settings = await self.client.get_settings(ha_id)
             status = await self.client.get_status(ha_id)
             commands = await self.client.get_available_commands(ha_id)
@@ -291,11 +345,13 @@ class HomeConnectApplianceCoordinator(
 
         if message.type == EventType.DISCONNECTED:
             data.info.connected = False
+            self._async_track_connectivity()
             self.async_update_listeners()
             return
 
         if message.type in (EventType.CONNECTED, EventType.PAIRED):
             data.info.connected = True
+            self._async_track_connectivity()
             await self.async_request_refresh()
             return
 
@@ -353,6 +409,12 @@ class HomeConnectApplianceCoordinator(
                 event_key = EventKey(event.key)
                 if event_key is EventKey.UNKNOWN:
                     continue
+                if (
+                    event_key in PROGRAM_EVENT_TYPES
+                    and event.value == BSH_EVENT_STATE_PRESENT
+                ):
+                    data.last_program_event = PROGRAM_EVENT_TYPES[event_key]
+                    data.program_event_seq += 1
                 data.events[event_key] = event
                 self._record_computed_timestamp(event_key, event.value)
                 touched.add(event_key)

@@ -96,6 +96,20 @@ SENSOR_DESCRIPTIONS: tuple[HomeConnectSensorEntityDescription, ...] = (
         options=EVENT_PRESENCE_OPTIONS,
     ),
     HomeConnectSensorEntityDescription(
+        key=EventKey.BSH_COMMON_OPTION_ENERGY_FORECAST.value,
+        translation_key="energy_forecast",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:lightning-bolt-outline",
+    ),
+    HomeConnectSensorEntityDescription(
+        key=EventKey.BSH_COMMON_OPTION_WATER_FORECAST.value,
+        translation_key="water_forecast",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:water-outline",
+    ),
+    HomeConnectSensorEntityDescription(
         key=EventKey.BSH_COMMON_OPTION_START_IN_RELATIVE.value,
         translation_key="start_in_relative",
         device_class=SensorDeviceClass.TIMESTAMP,

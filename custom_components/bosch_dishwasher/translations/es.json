@@ -1,15 +1,11 @@
 {
-  "application_credentials": {
-    "description": "Crea tu aplicación de desarrollador en [el Portal de Desarrolladores de Home Connect]({applications_url}) y pega aquí el **Client ID** y el **Client Secret**. La URL de redirección de la aplicación debe configurarse como `{redirect_url}`."
-  },
+  "application_credentials": {"description": "Crea tu aplicación de desarrollador en [el Portal de Desarrolladores de Home Connect]({applications_url}) y pega aquí el **Client ID** y el **Client Secret**. La URL de redirección de la aplicación debe configurarse como `{redirect_url}`."},
   "config": {
     "abort": {
       "already_configured": "Esta cuenta de Home Connect ya está configurada.",
       "wrong_account": "Vuelve a autenticarte con la misma cuenta de Home Connect."
     },
-    "create_entry": {
-      "default": "Autenticación correcta con Home Connect."
-    },
+    "create_entry": {"default": "Autenticación correcta con Home Connect."},
     "step": {
       "reauth_confirm": {
         "description": "La integración Bosch Dishwasher necesita volver a autenticar tu cuenta de Home Connect.",
@@ -24,7 +20,9 @@
     "select_program": {"message": "No se pudo seleccionar el programa: {error}"},
     "press_command": {"message": "No se pudo enviar el comando: {error}"},
     "stop_program": {"message": "No se pudo detener el programa: {error}"},
-    "unknown_program": {"message": "Programa de lavavajillas desconocido: {program}"}
+    "unknown_program": {"message": "Programa de lavavajillas desconocido: {program}"},
+    "no_selected_program": {"message": "Elige un programa antes de iniciar."},
+    "start_program": {"message": "No se pudo iniciar el programa: {error}"}
   },
   "entity": {
     "binary_sensor": {
@@ -40,7 +38,8 @@
       "partly_open_door": {"name": "Entreabrir puerta"},
       "pause_program": {"name": "Pausar programa"},
       "resume_program": {"name": "Reanudar programa"},
-      "stop_program": {"name": "Detener programa"}
+      "stop_program": {"name": "Detener programa"},
+      "start_program": {"name": "Iniciar programa"}
     },
     "select": {
       "active_program": {
@@ -147,7 +146,9 @@
           "confirmed": "Confirmado"
         }
       },
-      "start_in_relative": {"name": "Inicio programado"}
+      "start_in_relative": {"name": "Inicio programado"},
+      "energy_forecast": {"name": "Consumo de energía previsto"},
+      "water_forecast": {"name": "Consumo de agua previsto"}
     },
     "switch": {
       "power": {"name": "Encendido"},
@@ -161,6 +162,28 @@
       "hygiene_plus": {"name": "Higiene+"},
       "eco_dry": {"name": "Secado eco"},
       "zeolite_dry": {"name": "Secado zeolita"}
+    },
+    "number": {
+      "start_delay": {"name": "Inicio diferido"}
+    },
+    "event": {
+      "program_event": {
+        "name": "Programa",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Terminado",
+              "aborted": "Cancelado"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "appliance_offline": {
+      "title": "{name} está desconectado",
+      "description": "El lavavajillas no responde por Home Connect desde {since}. Lo más probable es que se haya caído del WiFi: reconéctalo con su botón Home Connect o desenchúfalo y vuelve a enchufarlo."
     }
   }
 }

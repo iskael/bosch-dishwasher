@@ -75,6 +75,10 @@ All entity labels are translated via `translation_key` so language follows your 
 | `sensor` | `remaining_program_time` | Timestamp sensor — when the cycle will finish |
 | `sensor` | `program_finished` | Event sensor: off / present / confirmed |
 | `sensor` | `program_aborted` | Event sensor: off / present / confirmed |
+| `sensor` | `energy_forecast` | Energy the selected program is expected to use, % (when the appliance reports it) |
+| `sensor` | `water_forecast` | Water the selected program is expected to use, % (when the appliance reports it) |
+| `event` | `program_event` | Fires `finished` or `aborted` once when a program ends — trigger automations on this |
+| `number` | `start_delay` | Minutes to wait before starting; held locally and sent with **Start program** (0 = start now) |
 | `binary_sensor` | `connected` | Cloud connectivity |
 | `binary_sensor` | `remote_control` | Remote control enabled on the appliance |
 | `binary_sensor` | `remote_control_start_allowed` | Remote start allowed |
@@ -85,7 +89,10 @@ All entity labels are translated via `translation_key` so language follows your 
 | `button` | `partly_open_door` | Partly open the door (when supported) |
 | `button` | `pause_program` | Pause the current cycle |
 | `button` | `resume_program` | Resume a paused cycle |
+| `button` | `start_program` | Start the selected program with the current option switches and the start delay (needs remote start allowed on the appliance) |
 | `button` | `stop_program` | Stop / cancel the current cycle |
+
+If the dishwasher stays unreachable for 2 hours, a repair issue is raised under *Settings → Repairs*; it clears itself when the appliance reconnects.
 
 The card consumes a curated subset of these. Power users can build automations against any of them.
 

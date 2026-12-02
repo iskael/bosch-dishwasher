@@ -1,15 +1,11 @@
 {
-  "application_credentials": {
-    "description": "Crea la tua applicazione sviluppatore Home Connect sul [Portale degli sviluppatori Home Connect]({applications_url}) e incolla qui il **Client ID** e il **Client Secret**. L'URI di reindirizzamento dell'applicazione deve essere impostato su `{redirect_url}`."
-  },
+  "application_credentials": {"description": "Crea la tua applicazione sviluppatore Home Connect sul [Portale degli sviluppatori Home Connect]({applications_url}) e incolla qui il **Client ID** e il **Client Secret**. L'URI di reindirizzamento dell'applicazione deve essere impostato su `{redirect_url}`."},
   "config": {
     "abort": {
       "already_configured": "Questo account Home Connect è già configurato.",
       "wrong_account": "Autenticati nuovamente utilizzando lo stesso account Home Connect."
     },
-    "create_entry": {
-      "default": "Autenticazione con Home Connect riuscita."
-    },
+    "create_entry": {"default": "Autenticazione con Home Connect riuscita."},
     "step": {
       "reauth_confirm": {
         "description": "L'integrazione della lavastoviglie Bosch deve autenticare nuovamente il tuo account Home Connect.",
@@ -24,7 +20,9 @@
     "select_program": {"message": "Impossibile selezionare il programma: {error}"},
     "press_command": {"message": "Impossibile inviare il comando: {error}"},
     "stop_program": {"message": "Impossibile interrompere il programma: {error}"},
-    "unknown_program": {"message": "Programma lavastoviglie sconosciuto: {program}"}
+    "unknown_program": {"message": "Programma lavastoviglie sconosciuto: {program}"},
+    "no_selected_program": {"message": "Seleziona un programma prima di avviare."},
+    "start_program": {"message": "Impossibile avviare il programma: {error}"}
   },
   "entity": {
     "binary_sensor": {
@@ -40,7 +38,8 @@
       "partly_open_door": {"name": "Apri parzialmente porta"},
       "pause_program": {"name": "Metti in pausa il programma"},
       "resume_program": {"name": "Riprendi programma"},
-      "stop_program": {"name": "Interrompi programma"}
+      "stop_program": {"name": "Interrompi programma"},
+      "start_program": {"name": "Avvia programma"}
     },
     "select": {
       "active_program": {
@@ -147,7 +146,9 @@
           "confirmed": "Confermato"
         }
       },
-      "start_in_relative": {"name": "Avvio programmato"}
+      "start_in_relative": {"name": "Avvio programmato"},
+      "energy_forecast": {"name": "Previsione energia"},
+      "water_forecast": {"name": "Previsione acqua"}
     },
     "switch": {
       "power": {"name": "Alimentazione"},
@@ -161,6 +162,28 @@
       "hygiene_plus": {"name": "Hygiene+"},
       "eco_dry": {"name": "Asciugatura Eco"},
       "zeolite_dry": {"name": "Asciugatura Zeolite"}
+    },
+    "number": {
+      "start_delay": {"name": "Partenza ritardata"}
+    },
+    "event": {
+      "program_event": {
+        "name": "Programma",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Terminato",
+              "aborted": "Annullato"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "appliance_offline": {
+      "title": "{name} non è raggiungibile",
+      "description": "La lavastoviglie non è raggiungibile tramite Home Connect dal {since}. Probabilmente si è disconnessa dal Wi-Fi: ricollegala con il tasto Home Connect o spegnila e riaccendila."
     }
   }
 }

@@ -9,6 +9,8 @@ DOMAIN = "bosch_dishwasher"
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.EVENT,
+    Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
@@ -43,3 +45,7 @@ BSH_DOOR_STATE_LOCKED = "BSH.Common.EnumType.DoorState.Locked"
 BSH_EVENT_STATE_PRESENT = "BSH.Common.EnumType.EventPresentState.Present"
 BSH_EVENT_STATE_CONFIRMED = "BSH.Common.EnumType.EventPresentState.Confirmed"
 BSH_EVENT_STATE_OFF = "BSH.Common.EnumType.EventPresentState.Off"
+
+# Raise a repair issue when the appliance has been unreachable this long.
+OFFLINE_ISSUE_AFTER_HOURS = 2
+OFFLINE_ISSUE_ID = "appliance_offline_{ha_id}"
