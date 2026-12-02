@@ -1,1002 +1,838 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, svg, css, nothing } from 'lit';
 
-// Localized strings used by the card UI.
+// ─────────────────────────────────────────────────────────────────────────────
+// Bosch Dishwasher card — v3 "spray-arm dial".
+//
+// One memorable element: a brushed-steel dial looking into the machine. The
+// spray arm turns while washing, the ring is the progress (or the countdown
+// to a delayed start), steam rises when it finishes. The ring colour is the
+// state, not a brand accent. Everything else stays quiet.
+//
+// Config is a `hide:` list (what NOT to show), so features added later show
+// up by themselves. Legacy `sensors:` / `controls:` lists are still read.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&display=swap';
+function ensureFont() {
+  if (document.querySelector('link[data-bosch-dw-font]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = FONT_HREF;
+  link.dataset.boschDwFont = '1';
+  document.head.appendChild(link);
+}
+
 const I18N = {
   en: {
-    controls: 'CONTROLS',
-    sensors_section: 'SENSORS',
-    door: 'Door',
-    door_open: '⚠ Open',
-    door_closed: 'Closed',
-    salt: 'Salt',
-    salt_low: '⚠ Low',
-    ok: 'OK',
-    rinse_aid: 'Rinse aid',
-    remote: 'Remote',
-    connected: 'Connected',
-    progress: 'Progress',
-    on: 'ON',
-    off: 'OFF',
-    yes: 'Yes',
-    no: 'No',
-    power: 'Power',
-    turbo: 'TURBO',
-    silence: 'SILENCE',
-    extra_dry: 'EXTRA DRY',
-    half_load: 'HALF LOAD',
-    child_lock: 'CHILD LOCK',
-    stop: '⏹ STOP',
-    stopped: 'Stopped',
-    running: '● RUNNING',
-    finished: '✓ FINISHED',
-    aborted: '⚠ ABORTED',
-    idle: 'IDLE',
-    delayed_start: 'DELAYED',
-    starts_at: 'Starts at',
-    sensors_title: 'Sensors',
-    controls_title: 'Controls',
-    show_all: 'Show all',
-    select_device_hint: 'Open the editor and pick a Bosch dishwasher device to start.',
-    start: '▶ START',
-    start_at: '▶ START AT',
-    delay: 'Start',
-    delay_now: 'Now',
-    energy: 'Energy',
-    water: 'Water',
-    forecast_hint: 'expected',
-    why_door: 'Close the door to start',
-    why_remote: 'Enable remote start on the dishwasher',
-    why_program: 'Pick a program',
-    why_offline: 'Dishwasher offline',
-    cancel_delay: '⏹ CANCEL',
-    link: 'Link',
-    link_local: 'Local',
-    link_cloud: 'Cloud',
-    link_offline: 'Offline',
-    care: 'Machine care',
-    care_in: 'in {n} runs',
-    care_due: '⚠ Due now',
-    problems: 'Check',
-    washes: 'Washes',
+    ready: 'Ready', off: 'Off', running: 'Washing', paused: 'Paused', delayed: 'Waiting to start',
+    finished: 'Finished', aborting: 'Cancelling', error: 'Needs attention', action_required: 'Needs attention',
+    offline: 'Offline', inactive: 'Off',
+    min_left: 'min left', h: 'h', ends_at: 'Ends at {t}', starts_at: 'Starts at {t}', starts_in: 'in {d}',
+    can_open: 'You can open it', start_now: 'Start now', start_at: 'Start at {t}', cancel: 'Cancel start',
+    stop: 'Stop', program: 'Program', delay: 'Start', now: 'now',
+    door: 'Door', door_open: 'Open', door_closed: 'Closed', salt: 'Salt', rinse: 'Rinse aid', low: 'Low', ok: 'OK',
+    link_local: 'Local', link_cloud: 'Cloud', link_offline: 'Offline',
+    details: 'Details', energy: 'Energy', water: 'Water', expected: 'expected for this program',
+    care: 'Machine care', care_in: 'in {n} washes', care_now: 'due now', washes: 'Washes', remote: 'Remote start',
+    allowed: 'Allowed', not_allowed: 'Enable it on the dishwasher', link: 'Connection',
+    why_door: 'Close the door to start', why_remote: 'Enable remote start on the dishwasher',
+    why_program: 'Pick a program', why_offline: 'The dishwasher is offline',
+    turbo: 'Speed', silence: 'Silence', extra_dry: 'Extra dry', half_load: 'Half load', child_lock: 'Child lock',
+    power: 'Power', check: 'Check', pick_device: 'Open the editor and pick a Bosch dishwasher.',
   },
   es: {
-    controls: 'CONTROLES',
-    sensors_section: 'SENSORES',
-    door: 'Puerta',
-    door_open: '⚠ Abierta',
-    door_closed: 'Cerrada',
-    salt: 'Sal',
-    salt_low: '⚠ Baja',
-    ok: 'OK',
-    rinse_aid: 'Abrillantador',
-    remote: 'Remoto',
-    connected: 'Conectado',
-    progress: 'Progreso',
-    on: 'ON',
-    off: 'OFF',
-    yes: 'Sí',
-    no: 'No',
-    power: 'Encendido',
-    turbo: 'TURBO',
-    silence: 'SILENCIO',
-    extra_dry: 'EXTRA SECO',
-    half_load: 'MEDIA CARGA',
-    child_lock: 'BLOQUEO',
-    stop: '⏹ DETENER',
-    stopped: 'Detenido',
-    running: '● EN MARCHA',
-    finished: '✓ FINALIZADO',
-    aborted: '⚠ CANCELADO',
-    idle: 'INACTIVO',
-    delayed_start: 'DIFERIDO',
-    starts_at: 'Inicia a las',
-    sensors_title: 'Sensores',
-    controls_title: 'Controles',
-    show_all: 'Mostrar todo',
-    select_device_hint: 'Abre el editor y elige un lavavajillas Bosch para empezar.',
-    start: '▶ INICIAR',
-    start_at: '▶ INICIAR A LAS',
-    delay: 'Inicio',
-    delay_now: 'Ahora',
-    energy: 'Energía',
-    water: 'Agua',
-    forecast_hint: 'previsto',
-    why_door: 'Cierra la puerta para iniciar',
-    why_remote: 'Activa el inicio remoto en el lavavajillas',
-    why_program: 'Elige un programa',
-    why_offline: 'Lavavajillas desconectado',
-    cancel_delay: '⏹ CANCELAR',
-    link: 'Conexión',
-    link_local: 'Local',
-    link_cloud: 'Nube',
-    link_offline: 'Sin conexión',
-    care: 'Cuidado máquina',
-    care_in: 'en {n} lavados',
-    care_due: '⚠ Ahora',
-    problems: 'Revisar',
-    washes: 'Lavados',
+    ready: 'Listo', off: 'Apagado', running: 'Lavando', paused: 'En pausa', delayed: 'Esperando para iniciar',
+    finished: 'Terminó', aborting: 'Cancelando', error: 'Requiere atención', action_required: 'Requiere atención',
+    offline: 'Sin conexión', inactive: 'Apagado',
+    min_left: 'min restantes', h: 'h', ends_at: 'Termina a las {t}', starts_at: 'Empieza a las {t}', starts_in: 'en {d}',
+    can_open: 'Ya se puede abrir', start_now: 'Iniciar ahora', start_at: 'Iniciar a las {t}', cancel: 'Cancelar inicio',
+    stop: 'Detener', program: 'Programa', delay: 'Inicio', now: 'ahora',
+    door: 'Puerta', door_open: 'Abierta', door_closed: 'Cerrada', salt: 'Sal', rinse: 'Abrillantador', low: 'Baja', ok: 'OK',
+    link_local: 'Local', link_cloud: 'Nube', link_offline: 'Sin conexión',
+    details: 'Detalles', energy: 'Energía', water: 'Agua', expected: 'previsto para este programa',
+    care: 'Cuidado de la máquina', care_in: 'en {n} lavados', care_now: 'toca ahora', washes: 'Lavados', remote: 'Inicio remoto',
+    allowed: 'Permitido', not_allowed: 'Actívalo en el lavavajillas', link: 'Conexión',
+    why_door: 'Cierra la puerta para iniciar', why_remote: 'Activa el inicio remoto en el lavavajillas',
+    why_program: 'Elige un programa', why_offline: 'El lavavajillas está sin conexión',
+    turbo: 'Rápido', silence: 'Silencio', extra_dry: 'Extra seco', half_load: 'Media carga', child_lock: 'Bloqueo',
+    power: 'Encendido', check: 'Revisar', pick_device: 'Abre el editor y elige un lavavajillas Bosch.',
   },
 };
 
-// All sensors that can be shown in the sensors grid.
-// key   → matches a CAPABILITIES key
-// icon  → emoji shown in the tile
-// labelKey → I18N key for the label
-const SENSOR_DEFS = [
-  { key: 'door',          icon: '🚪', labelKey: 'door'      },
-  { key: 'salt_warning',  icon: '🧂', labelKey: 'salt'      },
-  { key: 'rinse_warning', icon: '💧', labelKey: 'rinse_aid' },
-  { key: 'remote_control',icon: '📡', labelKey: 'remote'    },
-  { key: 'connected',     icon: '🔗', labelKey: 'connected' },
-  { key: 'energy_forecast', icon: '⚡', labelKey: 'energy'  },
-  { key: 'water_forecast',  icon: '🚰', labelKey: 'water'   },
-  { key: 'transport',       icon: '🏠', labelKey: 'link'    },
-  { key: 'machine_care',    icon: '🛠', labelKey: 'care'    },
-  { key: 'programs_started',icon: '🔢', labelKey: 'washes'  },
-  { key: 'problems',        icon: '⚠', labelKey: 'problems' },
-];
+const PROGRAM_NAMES = {
+  en: {
+    auto_2: 'Auto', eco_50: 'Eco 50°', intensiv_70: 'Intensive 70°', intensiv_power: 'Intensive Power',
+    kurz_60: 'Speed 60°', quick_45: 'Quick 45°', super_60: 'Super 60°', glas_40: 'Glass 40°',
+    mixed_load: 'Mixed load', night_wash: 'Night wash', pre_rinse: 'Pre-rinse', machine_care: 'Machine care',
+  },
+  es: {
+    auto_2: 'Auto', eco_50: 'Eco 50°', intensiv_70: 'Intensivo 70°', intensiv_power: 'Intensivo Power',
+    kurz_60: 'Rápido 60°', quick_45: 'Rápido 45°', super_60: 'Super 60°', glas_40: 'Cristal 40°',
+    mixed_load: 'Carga mixta', night_wash: 'Nocturno', pre_rinse: 'Prelavado', machine_care: 'Cuidado de la máquina',
+  },
+};
 
-// LAN-only problem / reminder binary sensors (translation_key → shown when on).
+// capability → (domain, translation_key) registered by the integration.
+const CAPABILITIES = {
+  power:             { domain: 'switch',        tk: 'power' },
+  child_lock:        { domain: 'switch',        tk: 'child_lock' },
+  vario_speed:       { domain: 'switch',        tk: 'vario_speed_plus' },
+  silence_on_demand: { domain: 'switch',        tk: 'silence_on_demand' },
+  extra_dry:         { domain: 'switch',        tk: 'extra_dry' },
+  half_load:         { domain: 'switch',        tk: 'half_load' },
+  active_program:    { domain: 'select',        tk: 'active_program' },
+  selected_program:  { domain: 'select',        tk: 'selected_program' },
+  door:              { domain: 'sensor',        tk: 'door_state' },
+  operation_state:   { domain: 'sensor',        tk: 'operation_state' },
+  progress:          { domain: 'sensor',        tk: 'program_progress' },
+  finish_time:       { domain: 'sensor',        tk: 'remaining_program_time' },
+  start_time:        { domain: 'sensor',        tk: 'start_in_relative' },
+  salt:              { domain: 'binary_sensor', tk: 'salt_nearly_empty' },
+  rinse:             { domain: 'binary_sensor', tk: 'rinse_aid_nearly_empty' },
+  remote_start:      { domain: 'binary_sensor', tk: 'remote_control_start_allowed' },
+  connected:         { domain: 'binary_sensor', tk: 'connected' },
+  stop_program:      { domain: 'button',        tk: 'stop_program' },
+  start_program:     { domain: 'button',        tk: 'start_program' },
+  start_delay:       { domain: 'number',        tk: 'start_delay' },
+  energy:            { domain: 'sensor',        tk: 'energy_forecast' },
+  water:             { domain: 'sensor',        tk: 'water_forecast' },
+  transport:         { domain: 'sensor',        tk: 'transport' },
+  care_runs:         { domain: 'sensor',        tk: 'machine_care_remaining_runs' },
+  washes:            { domain: 'sensor',        tk: 'programs_started' },
+};
+
+// LAN-only problem/reminder binary sensors; shown as a chip only when on.
 const PROBLEM_KEYS = [
   'aqua_stop', 'low_water_pressure', 'salt_lack', 'rinse_aid_lack', 'check_filter',
   'drain_pump_blocked', 'draining_not_possible', 'waterheater_calcified', 'internal_error',
   'machine_care_reminder', 'machine_care_filter_reminder', 'filter_cleaning_reminder',
 ];
 
-// All controls that can appear in the controls section.
-// key      → matches a CAPABILITIES key
-// type     → 'toggle' | 'select' | 'button'
-// labelKey → I18N key
-const CONTROL_DEFS = [
-  { key: 'power',            type: 'toggle', icon: '⏻', labelKey: 'power'      },
-  { key: 'selected_program', type: 'select', icon: '',   labelKey: null         },
-  { key: 'stop_program',     type: 'button', icon: '',   labelKey: 'stop'       },
-  { key: 'start_program',    type: 'start',  icon: '▶',  labelKey: 'start'      },
-  { key: 'vario_speed',      type: 'toggle', icon: '⚡', labelKey: 'turbo'     },
-  { key: 'silence_on_demand',type: 'toggle', icon: '🔇', labelKey: 'silence'   },
-  { key: 'extra_dry',        type: 'toggle', icon: '🌡', labelKey: 'extra_dry' },
-  { key: 'half_load',        type: 'toggle', icon: '½',  labelKey: 'half_load' },
-  { key: 'child_lock',       type: 'toggle', icon: '🔒', labelKey: 'child_lock'},
+const OPTION_TOGGLES = [
+  { key: 'vario_speed',       icon: 'mdi:flash-outline',       label: 'turbo' },
+  { key: 'silence_on_demand', icon: 'mdi:volume-off',          label: 'silence' },
+  { key: 'extra_dry',         icon: 'mdi:heat-wave',           label: 'extra_dry' },
+  { key: 'half_load',         icon: 'mdi:circle-half-full',    label: 'half_load' },
+  { key: 'child_lock',        icon: 'mdi:lock-outline',        label: 'child_lock' },
 ];
 
-const DEFAULT_SENSORS  = SENSOR_DEFS.map(d => d.key);
-const DEFAULT_CONTROLS = ['power', 'selected_program', 'stop_program', 'start_program', 'vario_speed', 'silence_on_demand', 'extra_dry', 'half_load'];
+// What the editor can hide. Anything not listed in `hide` is shown.
+const HIDEABLE = [
+  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores' } },
+  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto' } },
+  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido' } },
+  { key: 'details',     label: { en: 'Details', es: 'Detalles' } },
+  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido' } },
+  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label] } })),
+];
+const DEFAULT_HIDE = ['child_lock'];
 
-// Quick delay presets, in hours, for the start row.
-const DELAY_PRESETS_H = [0, 1, 2, 3, 4, 6, 8];
-
-// Maps Home Connect program keys to display labels.
-const PROGRAM_NAMES = {
-  dishcare_dishwasher_program_intensiv_70:    'Intensive 70°C',
-  dishcare_dishwasher_program_auto_2:         'Auto 2',
-  dishcare_dishwasher_program_eco_50:         'Eco 50°C',
-  dishcare_dishwasher_program_pre_rinse:      'Pre-rinse',
-  dishcare_dishwasher_program_night_wash:     'Night wash',
-  dishcare_dishwasher_program_kurz_60:        'Speed 60°C',
-  dishcare_dishwasher_program_machine_care:   'Machine care',
-  dishcare_dishwasher_program_quick_45:       'Quick 45°C',
-  dishcare_dishwasher_program_intensiv_power: 'Intensive power',
-  dishcare_dishwasher_program_super_60:       'Super 60°C',
-  dishcare_dishwasher_program_mixed_load:     'Mixed load',
-  dishcare_dishwasher_program_glas_40:        'Glass 40°C',
-};
-
-function programLabel(key) {
-  if (!key || key === 'unavailable' || key === 'unknown') return key;
-  if (PROGRAM_NAMES[key]) return PROGRAM_NAMES[key];
-  return key
-    .replace(/^.*_program_/, '')
-    .replace(/_(\d+)$/, ' $1°C')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, c => c.toUpperCase());
+// v1/v2 configs stored explicit show-lists; translate the unchecked ones.
+const LEGACY_CONTROLS = ['power', 'vario_speed', 'silence_on_demand', 'extra_dry', 'half_load', 'child_lock'];
+function hiddenFrom(config) {
+  if (Array.isArray(config.hide)) return new Set(config.hide);
+  if (Array.isArray(config.controls)) {
+    return new Set(LEGACY_CONTROLS.filter(k => !config.controls.includes(k)));
+  }
+  return new Set(DEFAULT_HIDE);
 }
 
-// Entity capabilities — maps a capability key to the HA domain and translation_key
-// used by the bosch_dishwasher integration to register each entity.
-const CAPABILITIES = {
-  power:               { domain: 'switch',        translationKey: 'power'                  },
-  child_lock:          { domain: 'switch',        translationKey: 'child_lock'             },
-  vario_speed:         { domain: 'switch',        translationKey: 'vario_speed_plus'       },
-  silence_on_demand:   { domain: 'switch',        translationKey: 'silence_on_demand'      },
-  extra_dry:           { domain: 'switch',        translationKey: 'extra_dry'              },
-  half_load:           { domain: 'switch',        translationKey: 'half_load'              },
-  active_program:      { domain: 'select',        translationKey: 'active_program'         },
-  selected_program:    { domain: 'select',        translationKey: 'selected_program'       },
-  door:                { domain: 'sensor',        translationKey: 'door_state'             },
-  operation_state:     { domain: 'sensor',        translationKey: 'operation_state'        },
-  program_progress:    { domain: 'sensor',        translationKey: 'program_progress'       },
-  program_finish_time: { domain: 'sensor',        translationKey: 'remaining_program_time' },
-  salt_warning:        { domain: 'binary_sensor', translationKey: 'salt_nearly_empty'      },
-  rinse_warning:       { domain: 'binary_sensor', translationKey: 'rinse_aid_nearly_empty' },
-  remote_control:      { domain: 'binary_sensor', translationKey: 'remote_control'         },
-  connected:           { domain: 'binary_sensor', translationKey: 'connected'              },
-  start_in_relative:   { domain: 'sensor',        translationKey: 'start_in_relative'      },
-  stop_program:        { domain: 'button',        translationKey: 'stop_program'           },
-  start_program:       { domain: 'button',        translationKey: 'start_program'          },
-  start_delay:         { domain: 'number',        translationKey: 'start_delay'            },
-  energy_forecast:     { domain: 'sensor',        translationKey: 'energy_forecast'        },
-  water_forecast:      { domain: 'sensor',        translationKey: 'water_forecast'         },
-  remote_start:        { domain: 'binary_sensor', translationKey: 'remote_control_start_allowed' },
-  transport:           { domain: 'sensor',        translationKey: 'transport'              },
-  machine_care:        { domain: 'sensor',        translationKey: 'machine_care_remaining_runs' },
-  programs_started:    { domain: 'sensor',        translationKey: 'programs_started'       },
-};
+const RING_R = 88;
+const RING_C = 2 * Math.PI * RING_R;
+const TICKS = 48;
 
 class BoschDishwasherCard extends LitElement {
   static properties = {
-    hass:   { attribute: false },
+    hass: { attribute: false },
     config: { attribute: false },
+    _open: { state: true },
+    _delayDraft: { state: true },
+    _tick: { state: true },
   };
 
+  constructor() {
+    super();
+    this._open = false;
+    this._delayDraft = null;
+    this._tick = 0;
+  }
+
   setConfig(config) {
-    // Accept empty device so the card picker can render a live preview
-    // before the user selects one. render() shows a placeholder in that case.
-    this.config = {
-      sensors:  DEFAULT_SENSORS,
-      controls: DEFAULT_CONTROLS,
-      ...config,
-    };
+    this.config = { ...config };
+    this._hidden = hiddenFrom(this.config);
   }
 
   static getStubConfig(hass) {
     let device = '';
-    if (hass?.entities) {
-      for (const entity of Object.values(hass.entities)) {
-        if (entity.platform === 'bosch_dishwasher' && entity.device_id) {
-          device = entity.device_id;
-          break;
-        }
-      }
+    for (const e of Object.values(hass?.entities ?? {})) {
+      if (e.platform === 'bosch_dishwasher' && e.device_id) { device = e.device_id; break; }
     }
-    return {
-      type: 'custom:bosch-dishwasher-card',
-      device,
-      sensors:  DEFAULT_SENSORS,
-      controls: DEFAULT_CONTROLS,
-    };
+    return { type: 'custom:bosch-dishwasher-card', device };
   }
 
-  static getConfigElement() {
-    return document.createElement('bosch-dishwasher-card-editor');
+  static getConfigElement() { return document.createElement('bosch-dishwasher-card-editor'); }
+  getCardSize() { return 5; }
+  getGridOptions() { return { columns: 12, rows: 'auto', min_columns: 6, max_columns: 12 }; }
+
+  connectedCallback() {
+    super.connectedCallback();
+    ensureFont();
+    // Minutes-left and "starts at" move with the clock, not only with state.
+    this._timer = setInterval(() => { this._tick++; }, 30000);
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearInterval(this._timer);
   }
 
-  getCardSize() { return 4; }
-
-  // Sections-layout grid sizing — tells HA the card is resize-aware and
-  // provides sensible defaults + bounds so users can stretch it without
-  // the "no totalmente compatible" warning.
-  getGridOptions() {
-    return {
-      columns: 12,        // default: full section width (12/12)
-      rows: 'auto',       // height follows content
-      min_columns: 6,     // below this the sensor/control grid collapses
-      min_rows: 3,        // header + one data row minimum
-      max_columns: 12,
-    };
+  // ── helpers ────────────────────────────────────────────────────────────
+  _lang() { return (this.hass?.locale?.language ?? 'en').split('-')[0] === 'es' ? 'es' : 'en'; }
+  _t(key, vars) {
+    let s = I18N[this._lang()][key] ?? I18N.en[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+    return s;
   }
+  _shown(key) { return !this._hidden?.has(key); }
 
-  _t(key) {
-    const lang = (this.hass?.locale?.language ?? 'en').split('-')[0];
-    return (I18N[lang] ?? I18N.en)[key] ?? I18N.en[key] ?? key;
-  }
-
-  // ── Entity resolution ──────────────────────────────────────────────
-  _entityId(capability) {
-    const cap = CAPABILITIES[capability];
-    if (!cap || !this.config.device || !this.hass?.entities) return undefined;
-    for (const entity of Object.values(this.hass.entities)) {
-      if (entity.device_id !== this.config.device) continue;
-      if (!entity.entity_id?.startsWith(`${cap.domain}.`)) continue;
-      if (entity.translation_key === cap.translationKey) return entity.entity_id;
+  _entityId(cap) {
+    const c = CAPABILITIES[cap];
+    if (!c || !this.config?.device || !this.hass?.entities) return undefined;
+    for (const e of Object.values(this.hass.entities)) {
+      if (e.device_id === this.config.device && e.entity_id?.startsWith(`${c.domain}.`) && e.translation_key === c.tk) {
+        return e.entity_id;
+      }
     }
     return undefined;
   }
-
-  _entity(capability)             { const id = this._entityId(capability); return id ? this.hass?.states?.[id] : undefined; }
-  _state(capability)              { return this._entity(capability)?.state ?? 'unavailable'; }
-  _attr(capability, attr)         { return this._entity(capability)?.attributes?.[attr]; }
-  _call(capability, service, data = {}) {
-    const id = this._entityId(capability);
-    if (!id || !this.hass) return;
-    this.hass.callService(id.split('.')[0], service, { entity_id: id, ...data });
+  _st(cap) { const id = this._entityId(cap); return id ? this.hass.states[id] : undefined; }
+  _s(cap) { return this._st(cap)?.state ?? 'unavailable'; }
+  _has(cap) { const s = this._s(cap); return s !== 'unavailable' && s !== 'unknown'; }
+  _call(cap, service, data = {}) {
+    const id = this._entityId(cap);
+    if (id) this.hass.callService(id.split('.')[0], service, { entity_id: id, ...data });
+  }
+  _problems() {
+    if (!this.config?.device) return [];
+    return Object.values(this.hass?.entities ?? {}).filter(e =>
+      e.device_id === this.config.device && e.platform === 'bosch_dishwasher' &&
+      e.entity_id?.startsWith('binary_sensor.') && PROBLEM_KEYS.includes(e.translation_key));
+  }
+  _watched() {
+    return [...Object.keys(CAPABILITIES).map(c => this._entityId(c)), ...this._problems().map(e => e.entity_id)].filter(Boolean);
+  }
+  shouldUpdate(changed) {
+    if (changed.has('config') || changed.has('_open') || changed.has('_delayDraft') || changed.has('_tick')) return true;
+    if (!changed.has('hass')) return false;
+    const old = changed.get('hass');
+    if (!old) return true;
+    return this._watched().some(id => old.states[id] !== this.hass.states[id]);
   }
 
-  // LAN-only problem sensors of this device that are currently on.
-  _problemEntities() {
-    if (!this.config.device || !this.hass?.entities) return [];
-    return Object.values(this.hass.entities).filter(e =>
-      e.device_id === this.config.device &&
-      e.platform === 'bosch_dishwasher' &&
-      e.entity_id?.startsWith('binary_sensor.') &&
-      PROBLEM_KEYS.includes(e.translation_key));
+  _program(key) {
+    if (!key || key === 'unavailable' || key === 'unknown') return null;
+    const slug = key.replace(/^.*_program_/, '');
+    return PROGRAM_NAMES[this._lang()][slug] ?? slug.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
+  }
+  _clock(date) {
+    const loc = this.hass?.locale?.language || undefined;
+    return date.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  }
+  _ts(cap) {
+    const s = this._s(cap);
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(s)) return null;
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  _duration(min) {
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60), m = min % 60;
+    return m ? `${h} ${this._t('h')} ${m} min` : `${h} ${this._t('h')}`;
   }
 
-  _watchedEntities() {
-    return [
-      ...Object.keys(CAPABILITIES).map(c => this._entityId(c)).filter(Boolean),
-      ...this._problemEntities().map(e => e.entity_id),
-    ];
+  // phase: idle | off | running | paused | delayed | finished | error | offline
+  _phase() {
+    if (this._s('connected') === 'off' || this._s('transport') === 'offline') return 'offline';
+    const op = this._s('operation_state').toLowerCase();
+    if (op === 'run') return 'running';
+    if (op === 'pause') return 'paused';
+    if (op === 'delayed_start') return 'delayed';
+    if (op === 'finished') return 'finished';
+    if (op === 'error' || op === 'action_required' || op === 'aborting') return 'error';
+    if (op === 'inactive' || this._s('power') === 'off') return 'off';
+    return 'idle';
   }
 
-  shouldUpdate(changedProps) {
-    if (changedProps.has('config')) return true;
-    if (!changedProps.has('hass')) return false;
-    const oldHass = changedProps.get('hass');
-    if (!oldHass) return true;
-    for (const id of this._watchedEntities()) {
-      if (oldHass.states[id] !== this.hass.states[id]) return true;
-    }
-    return false;
-  }
-
-  // ── Derived state ──────────────────────────────────────────────────
-  _operationState() { return this._state('operation_state').toLowerCase(); }
-  _isRunning() { const s = this._operationState(); return s === 'run' || s === 'running'; }
-
-  _badge() {
-    const s = this._operationState();
-    if (s === 'run' || s === 'running')        return { text: this._t('running'),       cls: 'badge-running'  };
-    if (s === 'finished' || s === 'finish')    return { text: this._t('finished'),      cls: 'badge-finished' };
-    if (s === 'aborting' || s === 'aborted')   return { text: this._t('aborted'),       cls: 'badge-aborted'  };
-    if (s === 'delayed_start' || s === 'delayedstart') return { text: this._t('delayed_start'), cls: 'badge-delayed'  };
-    return { text: s ? s.toUpperCase() : this._t('idle'), cls: 'badge-idle' };
-  }
-
-  // When in delayed_start, calculate the absolute start time from the
-  // start_in_relative sensor (ISO timestamp set by the integration as now+seconds).
-  _startTime() {
-    const s = this._state('start_in_relative');
-    if (!s || s === 'unavailable' || s === 'unknown') return null;
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-      const date = new Date(s);
-      if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-    }
-    return null;
-  }
-
-  _isWarning(capability) {
-    const s = this._state(capability).toLowerCase();
-    return s === 'on' || s === 'true' || s === 'present' || s === 'confirmed';
-  }
-
-  _progress() {
-    const n = parseInt(this._state('program_progress'), 10);
-    return Number.isNaN(n) ? 0 : Math.min(100, Math.max(0, n));
-  }
-
-  _finishTime() {
-    const s = this._state('program_finish_time');
-    if (!s || s === 'unavailable' || s === 'unknown' || s === '0') return null;
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-      const date = new Date(s);
-      if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-    }
-    return s;
-  }
-
-  // ── SVG illustration ───────────────────────────────────────────────
-  _renderDishwasher(state) {
-    const displayText =
-      state === 'running'  ? '••••' :
-      state === 'finished' ? 'DONE' :
-      state === 'aborted'  ? 'STOP' : '----';
-    return html`
-      <svg class="bosch-dw ${state}" viewBox="0 0 80 110" width="72" height="100" aria-hidden="true">
-        <defs>
-          <linearGradient id="dw-door" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#2a3441"/>
-            <stop offset="50%"  stop-color="#1f2833"/>
-            <stop offset="100%" stop-color="#161b22"/>
-          </linearGradient>
-          <linearGradient id="dw-gloss" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.1"/>
-            <stop offset="40%"  stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="dw-handle" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#555d66"/>
-            <stop offset="50%"  stop-color="#8b949e"/>
-            <stop offset="100%" stop-color="#30363d"/>
-          </linearGradient>
-          <clipPath id="dw-door-clip">
-            <rect x="6" y="26" width="68" height="74" rx="2"/>
-          </clipPath>
-        </defs>
-        <ellipse cx="40" cy="106" rx="32" ry="1.8" fill="#000" opacity="0.35"/>
-        <rect x="10" y="100" width="5" height="4" fill="#0d1117"/>
-        <rect x="65" y="100" width="5" height="4" fill="#0d1117"/>
-        <rect x="6" y="26" width="68" height="74" rx="2" fill="url(#dw-door)" stroke="#30363d" stroke-width="1"/>
-        <rect x="6" y="26" width="68" height="74" rx="2" fill="url(#dw-gloss)"/>
-        <g clip-path="url(#dw-door-clip)" class="water-drops">
-          <circle class="drop d1" cx="18" cy="30" r="1.2" fill="#48cae4"/>
-          <circle class="drop d2" cx="32" cy="28" r="1.0" fill="#48cae4"/>
-          <circle class="drop d3" cx="48" cy="31" r="1.3" fill="#48cae4"/>
-          <circle class="drop d4" cx="62" cy="29" r="1.0" fill="#48cae4"/>
-          <circle class="drop d5" cx="24" cy="32" r="1.1" fill="#48cae4"/>
-          <circle class="drop d6" cx="56" cy="30" r="1.2" fill="#48cae4"/>
-        </g>
-        <rect x="32" y="62" width="16" height="0.8" fill="#8b949e" opacity="0.25"/>
-        <rect x="6" y="6" width="68" height="16" rx="1.5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-        <circle cx="12" cy="14" r="1.8" class="led"/>
-        <circle cx="12" cy="14" r="2.8" class="led-glow"/>
-        <rect x="28" y="10" width="24" height="8" rx="0.8" fill="#001015" stroke="#00b4d830" stroke-width="0.4"/>
-        <text x="40" y="16" text-anchor="middle" font-size="5" font-family="monospace" font-weight="bold" fill="#00b4d8" class="display-text">${displayText}</text>
-        <circle cx="60" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="64" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="68" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="60" cy="16" r="0.8" fill="#30363d"/>
-        <circle cx="64" cy="16" r="0.8" fill="#30363d"/>
-        <circle cx="68" cy="16" r="0.8" fill="#30363d"/>
-        <rect x="14" y="29" width="52" height="4" rx="2" fill="url(#dw-handle)"/>
-      </svg>
-    `;
-  }
-
-  // ── Sensor tile renderer ───────────────────────────────────────────
-  _renderSensor(def) {
-    switch (def.key) {
-      case 'door': {
-        const open = this._state('door').toLowerCase() === 'open';
-        return html`
-          <div class="sensor ${open ? 'warn' : ''}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${open ? this._t('door_open') : this._t('door_closed')}</span>
-          </div>`;
-      }
-      case 'salt_warning': {
-        const warn = this._isWarning('salt_warning');
-        return html`
-          <div class="sensor ${warn ? 'warn' : ''}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${warn ? this._t('salt_low') : this._t('ok')}</span>
-          </div>`;
-      }
-      case 'rinse_warning': {
-        const warn = this._isWarning('rinse_warning');
-        return html`
-          <div class="sensor ${warn ? 'warn' : ''}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${warn ? this._t('salt_low') : this._t('ok')}</span>
-          </div>`;
-      }
-      case 'remote_control': {
-        const on = this._state('remote_control') === 'on';
-        return html`
-          <div class="sensor">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${on ? this._t('on') : this._t('off')}</span>
-          </div>`;
-      }
-      case 'connected': {
-        const on = this._state('connected') === 'on';
-        return html`
-          <div class="sensor ${!on ? 'warn' : ''}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${on ? this._t('yes') : this._t('no')}</span>
-          </div>`;
-      }
-      case 'energy_forecast':
-      case 'water_forecast': {
-        const v = this._state(def.key);
-        if (!/^\d+(\.\d+)?$/.test(v)) return html``;   // hide until the appliance reports it
-        return html`
-          <div class="sensor" title="${this._t('forecast_hint')}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)} <small>${this._t('forecast_hint')}</small></span>
-            <span class="sensor-value">${Math.round(Number(v))}%</span>
-          </div>`;
-      }
-      case 'transport': {
-        const t = this._state('transport');
-        if (t === 'unavailable' || t === 'unknown') return html``;
-        const label = t === 'local' ? this._t('link_local') : t === 'cloud' ? this._t('link_cloud') : this._t('link_offline');
-        return html`
-          <div class="sensor ${t === 'offline' ? 'warn' : ''}">
-            <span class="sensor-icon">${t === 'local' ? '🏠' : t === 'cloud' ? '☁' : '⛔'}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${label}</span>
-          </div>`;
-      }
-      case 'machine_care': {
-        const n = parseInt(this._state('machine_care'), 10);
-        if (Number.isNaN(n)) return html``;
-        const due = n <= 0;
-        return html`
-          <div class="sensor ${due ? 'warn' : ''}">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${due ? this._t('care_due') : this._t('care_in').replace('{n}', n)}</span>
-          </div>`;
-      }
-      case 'programs_started': {
-        const n = parseInt(this._state('programs_started'), 10);
-        if (Number.isNaN(n)) return html``;
-        return html`
-          <div class="sensor">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${n}</span>
-          </div>`;
-      }
-      case 'problems': {
-        const on = this._problemEntities()
-          .map(e => this.hass.states[e.entity_id])
-          .filter(st => st?.state === 'on');
-        if (on.length === 0) return html``;
-        const names = on.map(st => (st.attributes.friendly_name ?? '').replace(/^.*?(Lavaplatos|Lavavajillas|Dishwasher)\s*/i, '')).join(', ');
-        return html`
-          <div class="sensor warn wide-tile">
-            <span class="sensor-icon">${def.icon}</span>
-            <span class="sensor-label">${this._t(def.labelKey)}</span>
-            <span class="sensor-value">${names}</span>
-          </div>`;
-      }
-      default: return html``;
-    }
-  }
-
-  // ── Start row (program start + delayed start) ──────────────────────
-  _delayMinutes() {
-    const n = parseInt(this._state('start_delay'), 10);
-    return Number.isNaN(n) ? 0 : n;
-  }
-
-  _setDelay(minutes) {
-    this._call('start_delay', 'set_value', { value: minutes });
-  }
-
-  // Why the dishwasher would refuse a start right now (null = it can start).
   _startBlocker() {
-    if (this._state('connected') === 'off') return this._t('why_offline');
-    if (this._state('door').toLowerCase() === 'open') return this._t('why_door');
-    const rs = this._state('remote_start');
-    if (rs === 'off') return this._t('why_remote');
-    const p = this._state('selected_program');
-    if (!p || p === 'unknown' || p === 'unavailable') return this._t('why_program');
+    if (this._phase() === 'offline') return this._t('why_offline');
+    if (this._s('door').toLowerCase() === 'open') return this._t('why_door');
+    if (this._s('remote_start') === 'off') return this._t('why_remote');
+    if (!this._program(this._s('selected_program'))) return this._t('why_program');
     return null;
   }
 
-  _renderStartRow(running, delayed) {
-    if (!this._entityId('start_program')) return html``;
-    if (running) return html``;
-    if (delayed) {
-      return html`
-        <div class="start-row">
-          <button class="ctrl-btn danger wide" @click=${() => this._call('stop_program', 'press')}>
-            ${this._t('cancel_delay')}
-          </button>
-        </div>`;
+  // ── dial ───────────────────────────────────────────────────────────────
+  _renderDial(phase, progress, centre) {
+    const offset = RING_C * (1 - progress / 100);
+    const ticks = [];
+    for (let i = 0; i < TICKS; i++) {
+      const a = (i / TICKS) * 2 * Math.PI - Math.PI / 2;
+      const r1 = 97, r2 = i % 4 === 0 ? 91.5 : 94;
+      ticks.push(svg`<line class="tick" x1=${100 + r1 * Math.cos(a)} y1=${100 + r1 * Math.sin(a)}
+        x2=${100 + r2 * Math.cos(a)} y2=${100 + r2 * Math.sin(a)}></line>`);
     }
-    const delay   = this._delayMinutes();
-    const blocker = this._startBlocker();
-    const at = delay > 0
-      ? new Date(Date.now() + delay * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : null;
-    const hasDelay = !!this._entityId('start_delay');
+    const nozzles = [-66, -56, -46, 46, 56, 66];
     return html`
-      ${hasDelay ? html`
-        <div class="delay-row">
+      <div class="dial ${phase}" role="img" aria-label=${centre.big + ' ' + (centre.small ?? '')}>
+        <div class="bezel"></div>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="bdw-water" cx="50%" cy="38%" r="70%">
+              <stop offset="0%" class="w0"></stop>
+              <stop offset="100%" class="w1"></stop>
+            </radialGradient>
+            <linearGradient id="bdw-arm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e9eef1"></stop>
+              <stop offset="55%" stop-color="#9aa6ae"></stop>
+              <stop offset="100%" stop-color="#6c7881"></stop>
+            </linearGradient>
+            <linearGradient id="bdw-glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"></stop>
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="glass" cx="100" cy="100" r="80" fill="url(#bdw-water)"></circle>
+          <g class="arm-wrap">
+            <g class="arm">
+              <g class="jets">
+                ${nozzles.map((x, i) => svg`
+                  <line class="jet j${i % 3}" x1=${100 + x} y1="96" x2=${100 + x + (x > 0 ? -6 : 6)} y2="78"></line>
+                  <line class="jet j${(i + 1) % 3}" x1=${100 + x} y1="104" x2=${100 + x + (x > 0 ? 6 : -6)} y2="122"></line>`)}
+              </g>
+              <rect x="27" y="95.5" width="146" height="9" rx="4.5" fill="url(#bdw-arm)"></rect>
+              ${nozzles.map(x => svg`<circle class="nozzle" cx=${100 + x} cy="100" r="1.6"></circle>`)}
+              <circle cx="100" cy="100" r="11" fill="url(#bdw-arm)"></circle>
+              <circle cx="100" cy="100" r="4" class="hub"></circle>
+            </g>
+          </g>
+          <g class="steam">
+            <path class="s0" d="M86 128 q-6 -10 0 -20 q6 -10 0 -20"></path>
+            <path class="s1" d="M100 132 q-6 -10 0 -20 q6 -10 0 -20"></path>
+            <path class="s2" d="M114 128 q-6 -10 0 -20 q6 -10 0 -20"></path>
+          </g>
+          <circle class="veil" cx="100" cy="100" r="80"></circle>
+          <circle class="lens" cx="100" cy="100" r="44"></circle>
+          <circle cx="100" cy="100" r="80" fill="url(#bdw-glass)"></circle>
+          ${ticks}
+          <circle class="track" cx="100" cy="100" r=${RING_R}></circle>
+          <circle class="ring" cx="100" cy="100" r=${RING_R}
+                  stroke-dasharray=${RING_C} stroke-dashoffset=${offset}
+                  transform="rotate(-90 100 100)"></circle>
+          <circle class="shimmer" cx="100" cy="100" r=${RING_R}
+                  stroke-dasharray="10 ${RING_C}" transform="rotate(-90 100 100)"></circle>
+        </svg>
+        <div class="readout">
+          <span class="big">${centre.big}</span>
+          ${centre.unit ? html`<span class="unit">${centre.unit}</span>` : nothing}
+          ${centre.small ? html`<span class="small">${centre.small}</span>` : nothing}
+        </div>
+      </div>`;
+  }
+
+  _centre(phase) {
+    const now = Date.now();
+    if (phase === 'running' || phase === 'paused') {
+      const end = this._ts('finish_time');
+      const min = end ? Math.max(0, Math.round((end - now) / 60000)) : null;
+      return {
+        big: min !== null ? (min >= 60 ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}` : `${min}`) : '…',
+        unit: min !== null ? (min >= 60 ? this._t('h') : 'min') : null,
+        small: null,
+        ends: end ? this._t('ends_at', { t: this._clock(end) }) : null,
+      };
+    }
+    if (phase === 'delayed') {
+      const start = this._ts('start_time');
+      return {
+        big: start ? this._clock(start) : '…',
+        unit: null,
+        small: start ? this._t('starts_in', { d: this._duration(Math.max(0, Math.round((start - now) / 60000))) }) : null,
+      };
+    }
+    if (phase === 'finished') return { big: '✓', unit: null, small: this._t('can_open') };
+    return { big: this._t(phase === 'idle' ? 'ready' : phase), unit: null, small: null, word: true };
+  }
+
+  _ringProgress(phase) {
+    if (phase === 'running' || phase === 'paused') {
+      const n = parseInt(this._s('progress'), 10);
+      return Number.isNaN(n) ? 0 : Math.min(100, Math.max(0, n));
+    }
+    if (phase === 'finished') return 100;
+    if (phase === 'delayed') {
+      // Countdown: the ring empties towards the start time (12 h = full ring).
+      const start = this._ts('start_time');
+      if (!start) return 0;
+      const left = Math.max(0, (start - Date.now()) / 60000);
+      return Math.min(100, (left / 720) * 100);
+    }
+    return 0;
+  }
+
+  // ── parts ──────────────────────────────────────────────────────────────
+  _chip(icon, label, value, warn = false) {
+    return html`<span class="chip ${warn ? 'warn' : ''}" title=${`${label}: ${value}`}>
+      <ha-icon .icon=${icon}></ha-icon><span class="chip-label">${label}</span><span class="chip-value">${value}</span>
+    </span>`;
+  }
+
+  _renderStatus() {
+    if (!this._shown('status')) return nothing;
+    const chips = [];
+    const door = this._s('door').toLowerCase();
+    if (this._has('door')) {
+      chips.push(this._chip(door === 'open' ? 'mdi:door-open' : 'mdi:door-closed', this._t('door'),
+        door === 'open' ? this._t('door_open') : this._t('door_closed'), door === 'open'));
+    }
+    if (this._has('salt')) {
+      const low = this._s('salt') === 'on';
+      chips.push(this._chip('mdi:shaker-outline', this._t('salt'), low ? this._t('low') : this._t('ok'), low));
+    }
+    if (this._has('rinse')) {
+      const low = this._s('rinse') === 'on';
+      chips.push(this._chip('mdi:water-opacity', this._t('rinse'), low ? this._t('low') : this._t('ok'), low));
+    }
+    const tr = this._s('transport');
+    if (tr === 'local' || tr === 'cloud' || tr === 'offline') {
+      chips.push(this._chip(tr === 'local' ? 'mdi:home-variant-outline' : tr === 'cloud' ? 'mdi:cloud-outline' : 'mdi:cloud-off-outline',
+        this._t('link'), this._t(`link_${tr}`), tr === 'offline'));
+    }
+    for (const e of this._problems()) {
+      const st = this.hass.states[e.entity_id];
+      if (st?.state !== 'on') continue;
+      const name = (st.attributes.friendly_name ?? '').replace(/^.*?(Lavaplatos|Lavavajillas|Dishwasher)\s*/i, '');
+      chips.push(html`<span class="chip warn" title=${name}><ha-icon icon="mdi:alert-outline"></ha-icon><span class="chip-value">${name || this._t('check')}</span></span>`);
+    }
+    return html`<div class="chips">${chips}</div>`;
+  }
+
+  _renderForecast() {
+    if (!this._shown('forecast')) return nothing;
+    const bars = [['energy', 'mdi:lightning-bolt-outline'], ['water', 'mdi:water-outline']]
+      .filter(([k]) => /^\d+(\.\d+)?$/.test(this._s(k)))
+      .map(([k, icon]) => {
+        const v = Math.round(Number(this._s(k)));
+        return html`<div class="meter" title=${`${this._t(k)} ${v}% — ${this._t('expected')}`}>
+          <ha-icon .icon=${icon}></ha-icon>
+          <span class="meter-track"><span class="meter-fill" style=${`width:${Math.min(100, v)}%`}></span></span>
+          <span class="meter-value">${v}%</span>
+        </div>`;
+      });
+    return bars.length ? html`<div class="meters">${bars}</div>` : nothing;
+  }
+
+  _renderStart(phase) {
+    if (!this._entityId('start_program')) return nothing;
+    if (phase === 'delayed') {
+      return html`<button class="primary ghost" @click=${() => this._call('stop_program', 'press')}>
+        <ha-icon icon="mdi:close"></ha-icon>${this._t('cancel')}</button>`;
+    }
+    const committed = parseInt(this._s('start_delay'), 10) || 0;
+    const delay = this._delayDraft ?? committed;
+    const at = delay > 0 ? this._clock(new Date(Date.now() + delay * 60000)) : null;
+    const blocker = this._startBlocker();
+    const showDelay = this._shown('delay') && this._entityId('start_delay');
+    return html`
+      ${showDelay ? html`
+        <div class="delay">
           <span class="delay-label">${this._t('delay')}</span>
-          ${DELAY_PRESETS_H.map(h => html`
-            <button class="chip ${delay === h * 60 ? 'active' : ''}" @click=${() => this._setDelay(h * 60)}>
-              ${h === 0 ? this._t('delay_now') : `+${h} h`}
-            </button>`)}
-        </div>` : ''}
-      <div class="start-row">
-        <button class="ctrl-btn start wide" ?disabled=${!!blocker}
-                @click=${() => this._call('start_program', 'press')}>
-          ${at ? html`${this._t('start_at')} ${at}` : this._t('start')}
-        </button>
-      </div>
-      ${blocker ? html`<div class="hint">${blocker}</div>` : ''}
-    `;
+          <input type="range" min="0" max="720" step="30" .value=${String(delay)}
+                 aria-label=${this._t('delay')}
+                 style=${`--fill:${(delay / 720) * 100}%`}
+                 @input=${e => { this._delayDraft = Number(e.target.value); }}
+                 @change=${e => { this._call('start_delay', 'set_value', { value: Number(e.target.value) }); this._delayDraft = null; }}>
+          <span class="delay-value">${delay > 0 ? this._duration(delay) : this._t('now')}</span>
+        </div>` : nothing}
+      <button class="primary" ?disabled=${!!blocker} @click=${() => this._call('start_program', 'press')}>
+        <ha-icon icon="mdi:play"></ha-icon>${at ? this._t('start_at', { t: at }) : this._t('start_now')}
+      </button>
+      ${blocker ? html`<p class="hint">${blocker}</p>` : nothing}`;
   }
 
-  // ── Control renderer ───────────────────────────────────────────────
-  _renderControl(def, running) {
-    switch (def.key) {
-      case 'power': {
-        const on = this._state('power') === 'on';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" @click=${() => this._call('power', 'toggle')}>
-            ${def.icon} ${on ? this._t('on') : this._t('off')}
-          </button>`;
-      }
-      case 'selected_program': {
-        const selectedProgram = this._state('selected_program');
-        const programOptions  = this._attr('selected_program', 'options') ?? [];
-        return html`
-          <select class="ctrl-select"
-                  .value=${selectedProgram}
-                  @change=${(e) => this._call('selected_program', 'select_option', { option: e.target.value })}>
-            ${programOptions.length === 0
-              ? html`<option disabled>—</option>`
-              : programOptions.map(opt => html`<option value="${opt}" ?selected=${opt === selectedProgram}>${programLabel(opt)}</option>`)}
-          </select>`;
-      }
-      case 'stop_program':
-        return html`
-          <button class="ctrl-btn danger" ?disabled=${!running}
-                  @click=${() => this._call('stop_program', 'press')}>
-            ${this._t('stop')}
-          </button>`;
-      case 'vario_speed': {
-        const on = this._state('vario_speed') === 'on';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" @click=${() => this._call('vario_speed', 'toggle')}>
-            ${def.icon} ${this._t(def.labelKey)}
-          </button>`;
-      }
-      case 'silence_on_demand': {
-        const s   = this._state('silence_on_demand');
-        const on  = s === 'on';
+  _renderOptions(phase) {
+    const toggles = OPTION_TOGGLES.filter(o => this._shown(o.key) && this._entityId(o.key));
+    if (!toggles.length) return nothing;
+    return html`<div class="toggles">
+      ${toggles.map(o => {
+        const s = this._s(o.key);
+        const on = s === 'on';
         const avail = s !== 'unavailable';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" ?disabled=${!avail}
-                  @click=${() => this._call('silence_on_demand', 'toggle')}>
-            ${def.icon} ${this._t(def.labelKey)}
-          </button>`;
-      }
-      case 'extra_dry': {
-        const on = this._state('extra_dry') === 'on';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" @click=${() => this._call('extra_dry', 'toggle')}>
-            ${def.icon} ${this._t(def.labelKey)}
-          </button>`;
-      }
-      case 'half_load': {
-        const on = this._state('half_load') === 'on';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" @click=${() => this._call('half_load', 'toggle')}>
-            ${def.icon} ${this._t(def.labelKey)}
-          </button>`;
-      }
-      case 'child_lock': {
-        const on = this._state('child_lock') === 'on';
-        return html`
-          <button class="ctrl-btn ${on ? 'active' : ''}" @click=${() => this._call('child_lock', 'toggle')}>
-            ${def.icon} ${this._t(def.labelKey)}
-          </button>`;
-      }
-      default: return html``;
-    }
+        return html`<button class="toggle ${on ? 'on' : ''}" ?disabled=${!avail} aria-pressed=${on}
+                     @click=${() => this._call(o.key, 'toggle')}>
+          <ha-icon .icon=${o.icon}></ha-icon><span>${this._t(o.label)}</span></button>`;
+      })}
+    </div>`;
   }
 
-  // ── Main render ────────────────────────────────────────────────────
-  render() {
-    if (!this.hass || !this.config) return html``;
-
-    if (!this.config.device) {
-      return html`
-        <ha-card>
-          <div class="empty-state">
-            <div class="empty-icon">🫧</div>
-            <div class="empty-title">Bosch Dishwasher</div>
-            <div class="empty-hint">${this._t('select_device_hint')}</div>
-          </div>
-        </ha-card>
-      `;
+  _renderDetails() {
+    if (!this._shown('details')) return nothing;
+    const rows = [];
+    for (const [k, icon] of [['energy', 'mdi:lightning-bolt-outline'], ['water', 'mdi:water-outline']]) {
+      if (/^\d/.test(this._s(k))) rows.push([icon, this._t(k), `${Math.round(Number(this._s(k)))}%`, this._t('expected')]);
     }
+    const care = parseInt(this._s('care_runs'), 10);
+    if (!Number.isNaN(care)) rows.push(['mdi:wrench-clock', this._t('care'), care <= 0 ? this._t('care_now') : this._t('care_in', { n: care }), null, care <= 0]);
+    const washes = parseInt(this._s('washes'), 10);
+    if (!Number.isNaN(washes)) rows.push(['mdi:counter', this._t('washes'), String(washes)]);
+    if (this._has('remote_start')) {
+      const ok = this._s('remote_start') === 'on';
+      rows.push(['mdi:remote', this._t('remote'), ok ? this._t('allowed') : this._t('not_allowed'), null, !ok]);
+    }
+    if (!rows.length) return nothing;
+    return html`
+      <button class="details-toggle" aria-expanded=${this._open} @click=${() => { this._open = !this._open; }}>
+        ${this._t('details')}<ha-icon icon="mdi:chevron-down" class=${this._open ? 'flip' : ''}></ha-icon>
+      </button>
+      <div class="details ${this._open ? 'open' : ''}" ?inert=${!this._open}>
+        <div class="details-inner">
+          ${rows.map(([icon, label, value, note, warn]) => html`
+            <div class="detail ${warn ? 'warn' : ''}">
+              <ha-icon .icon=${icon}></ha-icon>
+              <span class="detail-label">${label}${note ? html`<small>${note}</small>` : nothing}</span>
+              <span class="detail-value">${value}</span>
+            </div>`)}
+        </div>
+      </div>`;
+  }
 
-    const deviceName =
-      this.hass.devices?.[this.config.device]?.name_by_user
-      ?? this.hass.devices?.[this.config.device]?.name
-      ?? 'Bosch Dishwasher';
-    const name = this.config.name ?? deviceName;
-
-    const running      = this._isRunning();
-    const badge        = this._badge();
-    const isDelayed    = badge.cls === 'badge-delayed';
-    const dwState      = running                        ? 'running'
-                       : badge.cls === 'badge-finished' ? 'finished'
-                       : badge.cls === 'badge-aborted'  ? 'aborted'
-                       :                                  'idle';
-    const progress     = this._progress();
-    const finishTime   = this._finishTime();
-    const startTime    = isDelayed ? this._startTime() : null;
-    const activeProgram   = this._state('active_program');
-    const selectedProgram = this._state('selected_program');
-    const _programKey = (activeProgram && activeProgram !== 'unavailable' && activeProgram !== 'unknown')
-      ? activeProgram : selectedProgram;
-    const displayProgram = (!_programKey || _programKey === 'unavailable' || _programKey === 'unknown')
-      ? this._t('stopped') : programLabel(_programKey);
-
-    // Filter to configured lists
-    const activeSensors  = SENSOR_DEFS.filter(d  => (this.config.sensors  ?? DEFAULT_SENSORS ).includes(d.key));
-    const activeControls = CONTROL_DEFS.filter(d => (this.config.controls ?? DEFAULT_CONTROLS).includes(d.key));
-
-    // Split controls: first row = power + program selector + stop; rest go to grid
-    const firstRowKeys = ['power', 'selected_program', 'stop_program'];
-    const showStart = activeControls.some(d => d.key === 'start_program');
-    const firstRow  = activeControls.filter(d => firstRowKeys.includes(d.key));
-    const gridCtrls = activeControls.filter(d => !firstRowKeys.includes(d.key) && d.key !== 'start_program');
+  // ── render ─────────────────────────────────────────────────────────────
+  render() {
+    if (!this.hass || !this.config) return nothing;
+    if (!this.config.device) {
+      return html`<ha-card><div class="empty"><ha-icon icon="mdi:dishwasher"></ha-icon><p>${this._t('pick_device')}</p></div></ha-card>`;
+    }
+    const dev = this.hass.devices?.[this.config.device];
+    const name = this.config.name ?? dev?.name_by_user ?? dev?.name ?? 'Dishwasher';
+    const phase = this._phase();
+    const progress = this._ringProgress(phase);
+    const centre = this._centre(phase);
+    const active = this._s('active_program');
+    const selected = this._s('selected_program');
+    const programKey = this._program(active) ? active : selected;
+    const programName = this._program(programKey);
+    const working = phase === 'running' || phase === 'paused';
+    const options = this._st('selected_program')?.attributes?.options ?? [];
+    const powerOn = this._s('power') === 'on';
 
     return html`
       <ha-card>
-        <div class="card-content">
-          <div class="header">
-            <div class="dw-illustration">${this._renderDishwasher(dwState)}</div>
-            <div class="header-info">
-              <div class="header-top">
-                <span class="card-name">${name}</span>
-                <span class="badge ${badge.cls}">${badge.text}</span>
-              </div>
-              <div class="program-line">
-                ${displayProgram}${finishTime ? html` · ${finishTime}` : ''}${startTime ? html` · ${this._t('starts_at')} ${startTime}` : ''}
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:${progress}%"></div>
-              </div>
-              <div class="progress-label">${progress}%</div>
+        <div class="wrap phase-${phase}">
+          <header>
+            <div class="titles">
+              <h2>${name}</h2>
+              <p class="state">${['running', 'paused', 'delayed', 'finished', 'error', 'offline'].includes(phase)
+                ? html`<span>${this._t(phase)}</span>` : nothing}${programName && phase !== 'off' ? html`<span class="prog">${programName}</span>` : nothing}</p>
+            </div>
+            ${this._shown('power') && this._entityId('power') ? html`
+              <button class="power ${powerOn ? 'on' : ''}" aria-pressed=${powerOn} title=${this._t('power')}
+                      @click=${() => this._call('power', 'toggle')}><ha-icon icon="mdi:power"></ha-icon></button>` : nothing}
+          </header>
+
+          <div class="main">
+            ${this._renderDial(phase, progress, centre)}
+            <div class="side">
+              ${working ? html`
+                <div class="running-info">
+                  ${centre.ends ? html`<p class="ends">${centre.ends}</p>` : nothing}
+                  <button class="primary ghost danger" @click=${() => this._call('stop_program', 'press')}>
+                    <ha-icon icon="mdi:stop"></ha-icon>${this._t('stop')}</button>
+                </div>` : html`
+                <label class="field">
+                  <span>${this._t('program')}</span>
+                  <select ?disabled=${phase === 'delayed' || !options.length}
+                          @change=${e => this._call('selected_program', 'select_option', { option: e.target.value })}>
+                    ${options.map(o => html`<option value=${o} ?selected=${o === selected}>${this._program(o)}</option>`)}
+                  </select>
+                </label>
+                ${phase !== 'delayed' ? this._renderForecast() : nothing}
+                ${this._renderStart(phase)}`}
+              ${this._renderOptions(phase)}
             </div>
           </div>
 
-          ${activeSensors.length > 0 ? html`
-            <div class="sensors">
-              ${activeSensors.map(d => this._renderSensor(d))}
-            </div>
-          ` : ''}
-
-          ${activeControls.length > 0 ? html`
-            <div class="controls">
-              <div class="controls-label">${this._t('controls')}</div>
-              ${firstRow.length > 0 ? html`
-                <div class="controls-row">
-                  ${firstRow.map(d => this._renderControl(d, running))}
-                </div>
-              ` : ''}
-              ${showStart ? this._renderStartRow(running, isDelayed) : ''}
-              ${gridCtrls.length > 0 ? html`
-                <div class="controls-grid">
-                  ${gridCtrls.map(d => this._renderControl(d, running))}
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
+          ${this._renderStatus()}
+          ${this._renderDetails()}
         </div>
-      </ha-card>
-    `;
+      </ha-card>`;
   }
 
   static styles = css`
+    :host {
+      --bd-bg: #16212b;
+      --bd-raised: #1c2a36;
+      --bd-line: #2a3d4b;
+      --bd-text: #e6eef2;
+      --bd-muted: #8ba1ad;
+      --bd-water: #57c7ec;
+      --bd-water-deep: #1f6fb8;
+      --bd-wait: #f0b24a;
+      --bd-done: #6fe0b4;
+      --bd-alert: #ff7a6e;
+      --bd-ring: var(--bd-line);
+      --bd-display: 'Saira', 'Roboto', system-ui, sans-serif;
+    }
     ha-card {
-      background: #0d1117; color: #e6edf3; border-radius: 12px;
-      overflow: hidden; content-visibility: auto; contain-intrinsic-size: 0 260px;
+      background: var(--bd-bg); color: var(--bd-text); border-radius: 22px; overflow: hidden;
+      border: 1px solid #ffffff0d;
+      font-family: var(--paper-font-body1_-_font-family, 'Roboto', system-ui, sans-serif);
     }
-    .card-content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .header { display: flex; align-items: flex-start; gap: 12px; }
-    .dw-illustration {
-      flex-shrink: 0; width: 72px; height: 100px;
-      display: flex; align-items: center; justify-content: center;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+    .wrap { container-type: inline-size; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .wrap.phase-running, .wrap.phase-paused { --bd-ring: var(--bd-water); }
+    .wrap.phase-delayed  { --bd-ring: var(--bd-wait); }
+    .wrap.phase-finished { --bd-ring: var(--bd-done); }
+    .wrap.phase-error    { --bd-ring: var(--bd-alert); }
+
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    h2 { margin: 0; font: 500 20px/1.2 var(--bd-display); letter-spacing: .2px; }
+    .state { margin: 2px 0 0; color: var(--bd-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 10px; }
+    .phase-running .state, .phase-paused .state { color: var(--bd-water); }
+    .phase-delayed .state { color: var(--bd-wait); }
+    .phase-finished .state { color: var(--bd-done); }
+    .phase-error .state, .phase-offline .state { color: var(--bd-alert); }
+    .state .prog { color: var(--bd-muted); }
+    .power {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bd-line); background: transparent;
+      color: var(--bd-muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      transition: color .2s, border-color .2s, box-shadow .2s;
     }
-    .header-info { flex: 1; min-width: 0; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
-    .card-name { font-weight: 700; font-size: 15px; }
-    .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; letter-spacing: .5px; }
-    .badge-running  { background: #00b4d8; color: #000; animation: blink-badge 1s step-end infinite; }
-    .badge-finished { background: #34d39920; color: #34d399; border: 1px solid #34d39940; }
-    .badge-aborted  { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; }
-    .badge-delayed  { background: #78350f20; color: #f59e0b; border: 1px solid #f59e0b40; }
-    .badge-idle     { background: #21262d; color: #8b949e; }
-    .program-line { color: #8b949e; font-size: 12px; margin-bottom: 5px; }
-    .progress-bar { background: #21262d; height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg,#00b4d8,#0077b6); border-radius: 2px; transition: width .5s ease; }
-    .progress-label { font-size: 11px; color: #8b949e; }
-    .bosch-dw { display: block; transition: opacity .3s; }
-    .bosch-dw.idle { opacity: 0.55; }
-    .bosch-dw .led { transition: fill .3s; }
-    .bosch-dw .led-glow { transition: fill .3s, opacity .3s; opacity: 0; filter: blur(1.5px); }
-    .bosch-dw.idle .led { fill: #444c56; }
-    .bosch-dw.running .led, .bosch-dw.running .led-glow { fill: #00b4d8; }
-    .bosch-dw.finished .led, .bosch-dw.finished .led-glow { fill: #34d399; }
-    .bosch-dw.aborted .led, .bosch-dw.aborted .led-glow { fill: #ef4444; }
-    .bosch-dw.running .led-glow, .bosch-dw.finished .led-glow, .bosch-dw.aborted .led-glow { opacity: 0.8; }
-    .bosch-dw.running .led { animation: led-pulse 1.5s ease-in-out infinite; }
-    .bosch-dw .display-text { transition: fill .3s; }
-    .bosch-dw.idle .display-text { fill: #30363d; }
-    .bosch-dw.finished .display-text { fill: #34d399; }
-    .bosch-dw.aborted .display-text { fill: #ef4444; }
-    .bosch-dw.running .display-text { animation: blink-text 1s step-end infinite; }
-    .water-drops .drop { opacity: 0; }
-    .bosch-dw.running .water-drops .drop { animation: drop-fall 2.2s linear infinite; }
-    .bosch-dw.running .water-drops .d1 { animation-delay: 0s; }
-    .bosch-dw.running .water-drops .d2 { animation-delay: 0.35s; }
-    .bosch-dw.running .water-drops .d3 { animation-delay: 0.7s; }
-    .bosch-dw.running .water-drops .d4 { animation-delay: 1.05s; }
-    .bosch-dw.running .water-drops .d5 { animation-delay: 1.4s; }
-    .bosch-dw.running .water-drops .d6 { animation-delay: 1.75s; }
-    @keyframes drop-fall { 0% { transform: translateY(-4px); opacity: 0; } 12% { opacity: 0.85; } 88% { opacity: 0.85; } 100% { transform: translateY(70px); opacity: 0; } }
-    @keyframes led-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes blink-text { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-    @keyframes blink-badge { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-    .sensors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .sensor { background: #161b22; border-radius: 6px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; border: 1px solid #21262d; }
-    .sensor.warn { border-color: #f59e0b; background: #f59e0b15; }
-    .sensor-icon { font-size: 14px; }
-    .sensor-label { color: #8b949e; font-size: 11px; flex: 1; }
-    .sensor-value { font-size: 11px; color: #e6edf3; }
-    .sensor.warn .sensor-value { color: #f59e0b; }
-    .controls { border-top: 1px solid #21262d; padding-top: 10px; }
-    .controls-label { color: #444c56; font-size: 10px; letter-spacing: 1px; margin-bottom: 6px; }
-    .controls-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .controls-row:last-child { margin-bottom: 0; }
-    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .ctrl-btn {
-      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
-      color: #8b949e; font-size: 11px; padding: 6px 10px; cursor: pointer;
-      flex: 1; transition: border-color .15s, color .15s, background .15s;
+    .power.on { color: var(--bd-water); border-color: color-mix(in srgb, var(--bd-water) 55%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--bd-water) 12%, transparent); }
+
+    .main { display: grid; grid-template-columns: 1fr; gap: 18px; justify-items: center; }
+    @container (min-width: 540px) {
+      .main { grid-template-columns: 228px 1fr; justify-items: stretch; align-items: center; gap: 26px; }
     }
-    .ctrl-btn:hover:not(:disabled) { border-color: #00b4d8; color: #00b4d8; }
-    .ctrl-btn.active { background: #00b4d820; border-color: #00b4d850; color: #00b4d8; }
-    .ctrl-btn.danger { color: #ef4444; border-color: #ef444440; }
-    .ctrl-btn.danger:hover:not(:disabled) { background: #ef444420; border-color: #ef4444; }
-    .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    .ctrl-btn.wide { width: 100%; padding: 8px 10px; font-weight: 700; letter-spacing: .5px; }
-    .ctrl-btn.start { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
-    .ctrl-btn.start:hover:not(:disabled) { background: #00b4d835; }
-    .start-row { display: flex; margin-bottom: 6px; }
-    .delay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
-    .delay-label { color: #8b949e; font-size: 11px; margin-right: 2px; }
-    .chip {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
-      color: #8b949e; font-size: 11px; padding: 3px 9px; cursor: pointer;
+    .side { width: 100%; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    /* ── dial ─────────────────────────────────────────── */
+    .dial { position: relative; width: 228px; aspect-ratio: 1; }
+    .bezel {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 210deg, #7f8b94, #e9eef1 12%, #8c99a2 24%, #d5dde2 38%, #6f7b84 52%,
+                                 #eef2f4 64%, #85929b 78%, #cbd4da 90%, #7f8b94);
+      -webkit-mask: radial-gradient(closest-side, transparent 96%, #000 96.5%, #000 99.5%, transparent 100%);
+              mask: radial-gradient(closest-side, transparent 96%, #000 96.5%, #000 99.5%, transparent 100%);
+      opacity: .75;
     }
-    .chip:hover { border-color: #00b4d8; color: #00b4d8; }
-    .chip.active { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
-    .hint { color: #f59e0b; font-size: 11px; margin: -2px 0 6px; }
-    .sensor-label small { color: #444c56; font-size: 9px; }
-    .sensor.wide-tile { grid-column: 1 / -1; }
-    .ctrl-select {
-      flex: 2; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
-      color: #00b4d8; font-size: 11px; padding: 6px 8px; cursor: pointer; outline: none;
+    .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .w0 { stop-color: #20313e; } .w1 { stop-color: #0f1820; }
+    .running .w0, .paused .w0 { stop-color: #2c86c4; } .running .w1, .paused .w1 { stop-color: #0b2a45; }
+    .finished .w0 { stop-color: #2a6b5b; } .finished .w1 { stop-color: #0d2720; }
+    .delayed .w0 { stop-color: #3b3424; } .delayed .w1 { stop-color: #17140d; }
+    .error .w0 { stop-color: #4a2723; } .error .w1 { stop-color: #1c0f0d; }
+    .glass { transition: opacity .6s; }
+    .veil { fill: #0b1218; opacity: .38; transition: opacity .6s; }
+    .running .veil, .paused .veil { opacity: .05; }
+    .off .veil, .offline .veil { opacity: .6; }
+    .tick { stroke: #ffffff24; stroke-width: 1; }
+    .lens { fill: #0c151c; fill-opacity: .93; stroke: #ffffff14; stroke-width: 1; }
+    .finished .lens { fill-opacity: .7; }
+    .track { fill: none; stroke: #ffffff12; stroke-width: 5; }
+    .ring {
+      fill: none; stroke: var(--bd-ring); stroke-width: 5; stroke-linecap: round;
+      transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1), stroke .4s;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--bd-ring) 55%, transparent));
     }
-    .ctrl-select:focus { border-color: #00b4d8; }
-    .empty-state {
-      padding: 28px 20px; display: flex; flex-direction: column;
-      align-items: center; gap: 8px; text-align: center;
+    .shimmer { fill: none; stroke: #ffffff; stroke-width: 5; stroke-linecap: round; opacity: 0; }
+    .running .shimmer { opacity: .55; animation: shimmer 4.5s linear infinite; }
+    @keyframes shimmer { from { stroke-dashoffset: 0; } to { stroke-dashoffset: ${-RING_C}; } }
+
+    .arm-wrap { transform-origin: 100px 100px; transform: rotate(-18deg); }
+    .arm { transform-origin: 100px 100px; }
+    .running .arm { animation: spin 2.8s linear infinite; }
+    .paused .arm { animation: spin 2.8s linear infinite; animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .nozzle { fill: #22313b; }
+    .hub { fill: #30414d; }
+    .jet { stroke: #bfe9f8; stroke-width: 1.4; stroke-linecap: round; opacity: 0; }
+    .running .jet { animation: jet 0.9s ease-out infinite; }
+    .running .jet.j1 { animation-delay: .3s; } .running .jet.j2 { animation-delay: .6s; }
+    @keyframes jet { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+    .off .arm, .offline .arm { opacity: .55; }
+
+    .steam path { fill: none; stroke: #e6fff5; stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
+    .finished .steam path { animation: steam 3.2s ease-in-out infinite; }
+    .finished .steam .s1 { animation-delay: 1s; } .finished .steam .s2 { animation-delay: 2s; }
+    @keyframes steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .55; }
+                       100% { opacity: 0; transform: translateY(-18px); } }
+    .finished .arm { opacity: .35; }
+
+    .readout {
+      position: absolute; inset: 29%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: none; text-shadow: 0 1px 12px #000a;
     }
-    .empty-icon { font-size: 38px; }
-    .empty-title { font-weight: 700; font-size: 15px; color: #e6edf3; }
-    .empty-hint { font-size: 12px; color: #8b949e; max-width: 260px; }
+    .big { font: 300 44px/1 var(--bd-display); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .unit { font: 400 13px/1.2 var(--bd-display); color: var(--bd-muted); margin-top: 2px; }
+    .small { font-size: 11px; color: var(--bd-muted); margin-top: 5px; max-width: 86px; line-height: 1.25; }
+    .idle .big, .off .big, .offline .big, .error .big { font-size: 17px; font-weight: 400; letter-spacing: .2px; }
+    .delayed .big { font-size: 26px; font-weight: 400; color: var(--bd-wait); }
+    .finished .big { color: var(--bd-done); font-size: 40px; }
+
+    /* ── side ─────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--bd-muted); }
+    select {
+      appearance: none; -webkit-appearance: none; width: 100%;
+      background: var(--bd-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238ba1ad' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+      color: var(--bd-text); border: 1px solid var(--bd-line); border-radius: 12px;
+      padding: 11px 38px 11px 14px; font: 500 15px/1.2 var(--bd-display); cursor: pointer;
+    }
+    select:disabled { opacity: .5; cursor: default; }
+    .meters { display: flex; gap: 14px; }
+    .meter { flex: 1; display: flex; align-items: center; gap: 7px; color: var(--bd-muted); font-size: 12px; }
+    .meter ha-icon { --mdc-icon-size: 16px; }
+    .meter-track { flex: 1; height: 4px; border-radius: 2px; background: #ffffff12; overflow: hidden; }
+    .meter-fill { display: block; height: 100%; background: var(--bd-muted); border-radius: 2px; }
+    .meter-value { font-variant-numeric: tabular-nums; color: var(--bd-text); min-width: 32px; text-align: right; }
+
+    .delay { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; font-size: 13px; }
+    .delay-label { color: var(--bd-muted); }
+    .delay-value { font: 500 14px/1 var(--bd-display); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+    input[type=range] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; margin: 0;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 4px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--bd-wait) var(--fill), #ffffff1a var(--fill));
+    }
+    input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #ffffff1a; }
+    input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--bd-wait); }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; margin-top: -8px;
+      background: #eef2f4; border: 4px solid var(--bd-bg); box-shadow: 0 0 0 1px var(--bd-line);
+    }
+    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #eef2f4; border: 3px solid var(--bd-bg); }
+
+    button { font: inherit; }
+    .primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 13px 16px; border-radius: 14px; border: 0; cursor: pointer;
+      background: var(--bd-water); color: #04202d; font: 600 15px/1 var(--bd-display); letter-spacing: .2px;
+      transition: filter .15s, transform .1s;
+    }
+    .primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .primary:active:not(:disabled) { transform: scale(.99); }
+    .primary:disabled { background: var(--bd-raised); color: var(--bd-muted); cursor: not-allowed; }
+    .primary.ghost { background: transparent; color: var(--bd-text); border: 1px solid var(--bd-line); }
+    .primary.ghost.danger { color: var(--bd-alert); border-color: color-mix(in srgb, var(--bd-alert) 40%, transparent); }
+    .phase-delayed .primary.ghost { color: var(--bd-wait); border-color: color-mix(in srgb, var(--bd-wait) 45%, transparent); }
+    .primary ha-icon { --mdc-icon-size: 18px; }
+    .hint { margin: -4px 0 0; font-size: 12px; color: var(--bd-wait); }
+    .running-info { display: flex; flex-direction: column; gap: 12px; }
+    .ends { margin: 0; font: 400 22px/1.2 var(--bd-display); }
+
+    .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px;
+      background: transparent; border: 1px solid var(--bd-line); color: var(--bd-muted); font-size: 13px; cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .toggle ha-icon { --mdc-icon-size: 16px; }
+    .toggle.on { color: var(--bd-text); background: var(--bd-raised); border-color: color-mix(in srgb, var(--bd-water) 50%, transparent); }
+    .toggle.on ha-icon { color: var(--bd-water); }
+    .toggle:disabled { opacity: .35; cursor: default; }
+
+    /* ── status + details ─────────────────────────────── */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 12px; border-top: 1px solid #ffffff0f; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--bd-muted); }
+    .chip ha-icon { --mdc-icon-size: 16px; }
+    .chip-value { color: var(--bd-text); }
+    .chip.warn, .chip.warn .chip-value { color: var(--bd-wait); }
+
+    .details-toggle {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; margin-top: -4px;
+      background: none; border: 0; color: var(--bd-muted); font-size: 12.5px; padding: 4px 0; cursor: pointer;
+    }
+    .details-toggle ha-icon { --mdc-icon-size: 18px; transition: transform .25s; }
+    .details-toggle ha-icon.flip { transform: rotate(180deg); }
+    .details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .details.open { grid-template-rows: 1fr; }
+    .details-inner { overflow: hidden; display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @container (min-width: 540px) { .details-inner { grid-template-columns: 1fr 1fr; } }
+    .detail { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff0a; font-size: 13px; }
+    .detail ha-icon { --mdc-icon-size: 18px; color: var(--bd-muted); }
+    .detail-label { flex: 1; color: var(--bd-muted); display: flex; flex-direction: column; }
+    .detail-label small { font-size: 11px; opacity: .7; }
+    .detail-value { font-variant-numeric: tabular-nums; }
+    .detail.warn .detail-value { color: var(--bd-wait); }
+
+    .empty { padding: 32px 20px; text-align: center; color: var(--bd-muted); }
+    .empty ha-icon { --mdc-icon-size: 40px; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--bd-water); outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .running .arm, .running .jet, .running .shimmer, .finished .steam path { animation: none; }
+      .running .jet { opacity: .5; }
+      .ring, .details { transition: none; }
+    }
   `;
 }
 
-// ── GUI Editor ─────────────────────────────────────────────────────────────
+// ── Editor ───────────────────────────────────────────────────────────────
 class BoschDishwasherCardEditor extends LitElement {
-  static properties = {
-    hass:    { attribute: false },
-    _config: { state: true },
-  };
+  static properties = { hass: { attribute: false }, _config: { state: true } };
 
-  setConfig(config) {
-    this._config = {
-      sensors:  DEFAULT_SENSORS,
-      controls: DEFAULT_CONTROLS,
-      ...config,
-    };
-  }
+  setConfig(config) { this._config = { ...config }; }
+  _lang() { return (this.hass?.locale?.language ?? 'en').split('-')[0] === 'es' ? 'es' : 'en'; }
 
-  _valueChanged(ev) {
-    if (!this._config) return;
-    const target = ev.target;
-    const field  = target.configValue;
-    if (!field) return;
-    const value = ev.detail?.value ?? target.value;
-    const next  = { ...this._config, [field]: value };
-    if (field === 'name' && !value) delete next.name;
-    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next } }));
-  }
-
-  _toggleItem(listKey, itemKey) {
-    const current = [...(this._config[listKey] ?? [])];
-    const idx = current.indexOf(itemKey);
-    if (idx >= 0) current.splice(idx, 1);
-    else current.push(itemKey);
-    const next = { ...this._config, [listKey]: current };
+  _emit(next) {
     this._config = next;
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next } }));
   }
-
-  _lang() {
-    const lang = (this.hass?.locale?.language ?? 'en').split('-')[0];
-    return (I18N[lang] ?? I18N.en);
+  _set(field, value) {
+    const next = { ...this._config, [field]: value };
+    if (field === 'name' && !value) delete next.name;
+    this._emit(next);
   }
-  _t(key) { return this._lang()[key] ?? I18N.en[key] ?? key; }
-
-  _sensorLabel(def) {
-    return this._t(def.labelKey) ?? def.key;
-  }
-
-  _controlLabel(def) {
-    if (def.key === 'selected_program') return 'Programa / Program';
-    return `${def.icon} ${this._t(def.labelKey)}`.trim();
+  _toggleHide(key) {
+    const hidden = hiddenFrom(this._config);
+    if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+    const next = { ...this._config, hide: [...hidden] };
+    delete next.sensors; delete next.controls;   // migrate legacy show-lists
+    this._emit(next);
   }
 
   render() {
-    if (!this.hass || !this._config) return html``;
-    const activeSensors  = this._config.sensors  ?? DEFAULT_SENSORS;
-    const activeControls = this._config.controls ?? DEFAULT_CONTROLS;
-
-    // Build a set of device IDs that have at least one entity from the
-    // bosch_dishwasher platform, then use it to filter the device picker.
-    const boschDeviceIds = new Set();
-    for (const entity of Object.values(this.hass.entities ?? {})) {
-      if (entity.platform === 'bosch_dishwasher' && entity.device_id) {
-        boschDeviceIds.add(entity.device_id);
-      }
-    }
-    const deviceFilter = (device) => boschDeviceIds.has(device.id);
-
+    if (!this.hass || !this._config) return nothing;
+    const lang = this._lang();
+    const hidden = hiddenFrom(this._config);
+    const ids = new Set(Object.values(this.hass.entities ?? {})
+      .filter(e => e.platform === 'bosch_dishwasher' && e.device_id).map(e => e.device_id));
     return html`
       <div class="form">
-        <ha-device-picker
-          .hass=${this.hass}
-          .value=${this._config.device ?? ''}
-          .configValue=${'device'}
-          .deviceFilter=${deviceFilter}
-          label="Bosch dishwasher"
-          @value-changed=${this._valueChanged}
-        ></ha-device-picker>
-
-        <ha-textfield
-          .value=${this._config.name ?? ''}
-          .configValue=${'name'}
-          label="Name (optional)"
-          @input=${this._valueChanged}
-        ></ha-textfield>
-
-        <div class="section-title">${this._t('sensors_title')}</div>
-        <div class="check-grid">
-          ${SENSOR_DEFS.map(def => html`
-            <label class="check-row">
-              <input type="checkbox"
-                     .checked=${activeSensors.includes(def.key)}
-                     @change=${() => this._toggleItem('sensors', def.key)}>
-              <span>${def.icon} ${this._sensorLabel(def)}</span>
-            </label>
-          `)}
+        <ha-device-picker .hass=${this.hass} .value=${this._config.device ?? ''}
+          .deviceFilter=${d => ids.has(d.id)} label=${lang === 'es' ? 'Lavavajillas' : 'Dishwasher'}
+          @value-changed=${e => this._set('device', e.detail.value)}></ha-device-picker>
+        <ha-textfield .value=${this._config.name ?? ''} label=${lang === 'es' ? 'Nombre (opcional)' : 'Name (optional)'}
+          @input=${e => this._set('name', e.target.value)}></ha-textfield>
+        <p class="title">${lang === 'es' ? 'Mostrar' : 'Show'}</p>
+        <div class="grid">
+          ${HIDEABLE.map(h => html`
+            <label class="row">
+              <input type="checkbox" .checked=${!hidden.has(h.key)} @change=${() => this._toggleHide(h.key)}>
+              <span>${h.label[lang]}</span>
+            </label>`)}
         </div>
-
-        <div class="section-title">${this._t('controls_title')}</div>
-        <div class="check-grid">
-          ${CONTROL_DEFS.map(def => html`
-            <label class="check-row">
-              <input type="checkbox"
-                     .checked=${activeControls.includes(def.key)}
-                     @change=${() => this._toggleItem('controls', def.key)}>
-              <span>${this._controlLabel(def)}</span>
-            </label>
-          `)}
-        </div>
-      </div>
-    `;
+      </div>`;
   }
 
   static styles = css`
     .form { display: flex; flex-direction: column; gap: 14px; padding: 8px 0; }
     ha-device-picker, ha-textfield { display: block; width: 100%; }
-    .section-title {
-      font-size: 11px; font-weight: 700; letter-spacing: 1px;
-      color: var(--secondary-text-color, #8b949e);
-      text-transform: uppercase; margin-top: 4px;
-    }
-    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .check-row {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; cursor: pointer;
-      padding: 4px 6px; border-radius: 6px;
-    }
-    .check-row:hover { background: var(--secondary-background-color, #21262d); }
-    .check-row input { accent-color: var(--primary-color, #00b4d8); width: 16px; height: 16px; cursor: pointer; }
+    .title { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; padding: 4px 0; }
+    .row input { width: 16px; height: 16px; accent-color: var(--primary-color); }
   `;
 }
 
@@ -1007,7 +843,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'bosch-dishwasher-card',
   name: 'Bosch Dishwasher',
-  description: 'Control and monitor a Bosch / Siemens / Neff / Balay dishwasher connected via Home Connect.',
+  description: 'Bosch / Siemens / Neff / Balay dishwasher: live spray-arm dial, delayed start, maintenance.',
   preview: true,
   documentationURL: 'https://github.com/iskael/bosch-dishwasher',
 });

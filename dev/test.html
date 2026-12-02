@@ -2,228 +2,131 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
   <title>Bosch Dishwasher Card — Dev Harness</title>
   <style>
-    body { background: #1a1a2e; display: flex; gap: 20px; padding: 20px; flex-wrap: wrap; }
-    .scenario { display: flex; flex-direction: column; gap: 6px; }
-    .scenario label { color: #8b949e; font: 11px/1 monospace; }
-    button { padding: 6px 10px; border-radius: 6px; border: 0; cursor: pointer; }
+    body { background: #111820; margin: 0; padding: 20px; font-family: Roboto, system-ui, sans-serif; }
+    #controls { position: fixed; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 100; }
+    #controls button { padding: 6px 10px; border-radius: 6px; border: 0; cursor: pointer; }
+    #stage { max-width: var(--w, 760px); }
   </style>
 </head>
 <body>
 
-<!-- Scenario buttons to switch mock state -->
-<div style="position:fixed;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:100;">
-  <button onclick="setState('running')">▶ Running</button>
-  <button onclick="setState('idle')">⏸ Idle</button>
-  <button onclick="setState('idle_delay')">⏲ Idle +3h</button>
-  <button onclick="setState('idle_door')">🚪 Idle door open</button>
-  <button onclick="setState('delayed')">⏲ Delayed</button>
-  <button onclick="setState('finished')">✓ Finished</button>
-  <button onclick="setState('aborted')">⚠ Aborted</button>
-  <button onclick="setState('warnings')">⚠ Warnings</button>
-  <hr>
-  <button onclick="setMode('device')">device-id mode</button>
-  <button onclick="setMode('legacy')">legacy prefix mode</button>
-  <button onclick="setMode('two')">two dishwashers</button>
+<div id="controls">
+  <button onclick="setState('idle')">Idle</button>
+  <button onclick="setState('idle_delay')">Idle +3h</button>
+  <button onclick="setState('idle_door')">Idle door open</button>
+  <button onclick="setState('running')">Running</button>
+  <button onclick="setState('delayed')">Delayed</button>
+  <button onclick="setState('finished')">Finished</button>
+  <button onclick="setState('warnings')">Warnings</button>
+  <button onclick="setState('off')">Off</button>
 </div>
 
-<div class="scenario">
-  <label>CURRENT STATE</label>
-  <bosch-dishwasher-card id="card"></bosch-dishwasher-card>
-</div>
+<div id="stage"><bosch-dishwasher-card id="card"></bosch-dishwasher-card></div>
+
+<script>
+  // Stand-in for HA's <ha-icon>: renders the MDI webfont glyph in its own shadow root.
+  customElements.define('ha-icon', class extends HTMLElement {
+    static get observedAttributes() { return ['icon']; }
+    set icon(v) { this._icon = v; this._render(); }
+    get icon() { return this._icon ?? this.getAttribute('icon'); }
+    connectedCallback() { this._render(); }
+    attributeChangedCallback() { this._render(); }
+    _render() {
+      if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+      const name = (this.icon || '').replace('mdi:', '');
+      this.shadowRoot.innerHTML =
+        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">' +
+        '<style>:host{display:inline-flex;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);align-items:center;justify-content:center}' +
+        'i{font-size:var(--mdc-icon-size,24px);line-height:1}</style><i class="mdi mdi-' + name + '"></i>';
+    }
+  });
+</script>
 
 <script type="module">
   import '../bosch-dishwasher-card.js';
 
-  // Capability → (domain, suffix, translation_key) for the primary dishwasher.
-  // Used to build both states + entity registry mocks consistently.
   const CAPS = [
-    ['switch',        'power',                  'power'],
-    ['switch',        'child_lock',             'child_lock'],
-    ['switch',        'vario_speed_plus',       'vario_speed_plus'],
-    ['switch',        'silence_on_demand',      'silence_on_demand'],
-    ['switch',        'extra_dry',              'extra_dry'],
-    ['switch',        'half_load',              'half_load'],
-    ['select',        'active_program',         'active_program'],
-    ['select',        'selected_program',       'selected_program'],
-    ['sensor',        'door',                   'door_state'],
-    ['sensor',        'operation_state',        'operation_state'],
-    ['sensor',        'program_progress',       'program_progress'],
-    ['sensor',        'program_finish_time',    'remaining_program_time'],
-    ['binary_sensor', 'salt_nearly_empty',      'salt_nearly_empty'],
-    ['binary_sensor', 'rinse_aid_nearly_empty', 'rinse_aid_nearly_empty'],
-    ['binary_sensor', 'remote_control',         'remote_control'],
-    ['button',        'stop_program',           'stop_program'],
-    ['button',        'start_program',          'start_program'],
-    ['number',        'start_delay',            'start_delay'],
-    ['sensor',        'energy_forecast',        'energy_forecast'],
-    ['sensor',        'water_forecast',         'water_forecast'],
-    ['binary_sensor', 'remote_start',           'remote_control_start_allowed'],
-    ['binary_sensor', 'connected',              'connected'],
-    ['sensor',        'transport',              'transport'],
-    ['sensor',        'machine_care_runs',      'machine_care_remaining_runs'],
-    ['sensor',        'programs_started',       'programs_started'],
-    ['binary_sensor', 'salt_lack',              'salt_lack'],
-    ['binary_sensor', 'check_filter',           'check_filter'],
+    ['switch', 'power', 'power'], ['switch', 'child_lock', 'child_lock'],
+    ['switch', 'vario_speed_plus', 'vario_speed_plus'], ['switch', 'silence_on_demand', 'silence_on_demand'],
+    ['switch', 'extra_dry', 'extra_dry'], ['switch', 'half_load', 'half_load'],
+    ['select', 'active_program', 'active_program'], ['select', 'selected_program', 'selected_program'],
+    ['sensor', 'door', 'door_state'], ['sensor', 'operation_state', 'operation_state'],
+    ['sensor', 'program_progress', 'program_progress'], ['sensor', 'remaining_time', 'remaining_program_time'],
+    ['sensor', 'scheduled_start', 'start_in_relative'],
+    ['binary_sensor', 'salt_nearly_empty', 'salt_nearly_empty'], ['binary_sensor', 'rinse_aid_nearly_empty', 'rinse_aid_nearly_empty'],
+    ['binary_sensor', 'remote_start', 'remote_control_start_allowed'], ['binary_sensor', 'connected', 'connected'],
+    ['button', 'stop_program', 'stop_program'], ['button', 'start_program', 'start_program'],
+    ['number', 'start_delay', 'start_delay'],
+    ['sensor', 'energy_forecast', 'energy_forecast'], ['sensor', 'water_forecast', 'water_forecast'],
+    ['sensor', 'connection', 'transport'], ['sensor', 'machine_care_in', 'machine_care_remaining_runs'],
+    ['sensor', 'programs_started', 'programs_started'],
+    ['binary_sensor', 'salt_empty', 'salt_lack'], ['binary_sensor', 'check_filter', 'check_filter'],
   ];
+  const DEV = 'dev_main';
+  const P = 'dishcare_dishwasher_program_';
+  const iso = min => new Date(Date.now() + min * 60000).toISOString();
 
-  const DEVICE_ID_MAIN = 'dev_lavavajillas_main';
-  const DEVICE_ID_GUEST = 'dev_lavavajillas_guest';
-
-  const BASE_STATES = {
-    'switch.lavavajillas_power':                  { state: 'on',      attributes: {} },
-    'switch.lavavajillas_silence_on_demand':      { state: 'off',     attributes: {} },
-    'switch.lavavajillas_vario_speed_plus':       { state: 'off',     attributes: {} },
-    'switch.lavavajillas_extra_dry':              { state: 'off',     attributes: {} },
-    'switch.lavavajillas_half_load':              { state: 'off',     attributes: {} },
-    'switch.lavavajillas_child_lock':             { state: 'off',     attributes: {} },
-    'select.lavavajillas_active_program':         { state: 'Eco 50°', attributes: {} },
-    'select.lavavajillas_selected_program':       {
-      state: 'Eco 50°',
-      attributes: { options: ['Auto 45-65°', 'Eco 50°', 'Intensivo 70°', 'Rápido 45°', 'Pre-lavado'] }
-    },
-    'button.lavavajillas_stop_program':           { state: 'unknown', attributes: {} },
-    'sensor.lavavajillas_door':                   { state: 'Closed',  attributes: {} },
-    'sensor.lavavajillas_operation_state':        { state: 'Run',     attributes: {} },
-    'sensor.lavavajillas_program_finish_time':    { state: '42 min',  attributes: {} },
-    'sensor.lavavajillas_program_progress':       { state: '65',      attributes: {} },
-    'binary_sensor.lavavajillas_remote_control':  { state: 'on',      attributes: {} },
-    'binary_sensor.lavavajillas_rinse_aid_nearly_empty': { state: 'off', attributes: {} },
-    'binary_sensor.lavavajillas_salt_nearly_empty':      { state: 'off', attributes: {} },
-    'button.lavavajillas_start_program':          { state: 'unknown', attributes: {} },
-    'number.lavavajillas_start_delay':            { state: '0',  attributes: {} },
-    'sensor.lavavajillas_energy_forecast':        { state: '63', attributes: {} },
-    'sensor.lavavajillas_water_forecast':         { state: '65', attributes: {} },
-    'binary_sensor.lavavajillas_remote_start':    { state: 'on', attributes: {} },
-    'binary_sensor.lavavajillas_connected':       { state: 'on', attributes: {} },
-    'sensor.lavavajillas_transport':              { state: 'local', attributes: {} },
-    'sensor.lavavajillas_machine_care_runs':      { state: '11', attributes: {} },
-    'sensor.lavavajillas_programs_started':       { state: '217', attributes: {} },
-    'binary_sensor.lavavajillas_salt_lack':       { state: 'off', attributes: { friendly_name: 'Lavavajillas Sin sal' } },
-    'binary_sensor.lavavajillas_check_filter':    { state: 'off', attributes: { friendly_name: 'Lavavajillas Revisar filtro' } },
+  const BASE = {
+    'switch.lavaplatos_power': 'on', 'switch.lavaplatos_child_lock': 'off',
+    'switch.lavaplatos_vario_speed_plus': 'off', 'switch.lavaplatos_silence_on_demand': 'unavailable',
+    'switch.lavaplatos_extra_dry': 'on', 'switch.lavaplatos_half_load': 'off',
+    'select.lavaplatos_active_program': 'unknown',
+    'select.lavaplatos_selected_program': [P + 'mixed_load', { options: ['auto_2','eco_50','glas_40','intensiv_70','kurz_60','machine_care','mixed_load','night_wash','pre_rinse','quick_45'].map(x => P + x) }],
+    'sensor.lavaplatos_door': 'closed', 'sensor.lavaplatos_operation_state': 'ready',
+    'sensor.lavaplatos_program_progress': 'unknown', 'sensor.lavaplatos_remaining_time': 'unknown',
+    'sensor.lavaplatos_scheduled_start': 'unknown',
+    'binary_sensor.lavaplatos_salt_nearly_empty': 'off', 'binary_sensor.lavaplatos_rinse_aid_nearly_empty': 'off',
+    'binary_sensor.lavaplatos_remote_start': 'on', 'binary_sensor.lavaplatos_connected': 'on',
+    'button.lavaplatos_stop_program': 'unknown', 'button.lavaplatos_start_program': 'unknown',
+    'number.lavaplatos_start_delay': '0',
+    'sensor.lavaplatos_energy_forecast': '63', 'sensor.lavaplatos_water_forecast': '65',
+    'sensor.lavaplatos_connection': 'local', 'sensor.lavaplatos_machine_care_in': '11',
+    'sensor.lavaplatos_programs_started': '217',
+    'binary_sensor.lavaplatos_salt_empty': ['off', { friendly_name: 'Lavaplatos Sin sal' }],
+    'binary_sensor.lavaplatos_check_filter': ['off', { friendly_name: 'Lavaplatos Revisar filtro' }],
   };
-
   const SCENARIOS = {
-    running: {
-      'sensor.lavavajillas_operation_state':  { state: 'Run' },
-      'sensor.lavavajillas_program_progress': { state: '65' },
-    },
-    idle: {
-      'sensor.lavavajillas_operation_state':     { state: 'Ready' },
-      'sensor.lavavajillas_program_progress':    { state: '0' },
-      'sensor.lavavajillas_program_finish_time': { state: '0' },
-      'select.lavavajillas_active_program':      { state: 'unavailable' },
-    },
-    idle_delay: {
-      'sensor.lavavajillas_operation_state':     { state: 'Ready' },
-      'sensor.lavavajillas_program_progress':    { state: '0' },
-      'sensor.lavavajillas_program_finish_time': { state: '0' },
-      'select.lavavajillas_active_program':      { state: 'unavailable' },
-      'number.lavavajillas_start_delay':         { state: '180' },
-    },
-    idle_door: {
-      'sensor.lavavajillas_operation_state':     { state: 'Ready' },
-      'sensor.lavavajillas_program_progress':    { state: '0' },
-      'select.lavavajillas_active_program':      { state: 'unavailable' },
-      'sensor.lavavajillas_door':                { state: 'Open' },
-    },
-    delayed: {
-      'sensor.lavavajillas_operation_state':     { state: 'delayed_start' },
-      'sensor.lavavajillas_program_progress':    { state: '0' },
-    },
-    finished: {
-      'sensor.lavavajillas_operation_state':  { state: 'Finished' },
-      'sensor.lavavajillas_program_progress': { state: '100' },
-    },
-    aborted: {
-      'sensor.lavavajillas_operation_state':  { state: 'Aborting' },
-      'sensor.lavavajillas_program_progress': { state: '30' },
-    },
-    warnings: {
-      'sensor.lavavajillas_operation_state':                { state: 'Run' },
-      'binary_sensor.lavavajillas_salt_nearly_empty':       { state: 'on' },
-      'binary_sensor.lavavajillas_rinse_aid_nearly_empty':  { state: 'on' },
-      'sensor.lavavajillas_door':                           { state: 'Open' },
-      'binary_sensor.lavavajillas_salt_lack':               { state: 'on' },
-      'binary_sensor.lavavajillas_check_filter':            { state: 'on' },
-      'sensor.lavavajillas_transport':                      { state: 'cloud' },
-    },
+    idle: {},
+    idle_delay: { 'number.lavaplatos_start_delay': '180' },
+    idle_door: { 'sensor.lavaplatos_door': 'open' },
+    running: () => ({ 'sensor.lavaplatos_operation_state': 'run', 'select.lavaplatos_active_program': P + 'mixed_load',
+      'sensor.lavaplatos_program_progress': '62', 'sensor.lavaplatos_remaining_time': iso(47),
+      'switch.lavaplatos_silence_on_demand': 'off' }),
+    delayed: () => ({ 'sensor.lavaplatos_operation_state': 'delayed_start', 'sensor.lavaplatos_scheduled_start': iso(150) }),
+    finished: { 'sensor.lavaplatos_operation_state': 'finished', 'sensor.lavaplatos_program_progress': '100' },
+    warnings: { 'binary_sensor.lavaplatos_salt_nearly_empty': 'on', 'binary_sensor.lavaplatos_salt_empty': ['on', { friendly_name: 'Lavaplatos Sin sal' }],
+      'binary_sensor.lavaplatos_check_filter': ['on', { friendly_name: 'Lavaplatos Revisar filtro' }], 'sensor.lavaplatos_connection': 'cloud', 'binary_sensor.lavaplatos_remote_start': 'off' },
+    off: { 'switch.lavaplatos_power': 'off', 'sensor.lavaplatos_operation_state': 'inactive' },
   };
 
-  // Build hass.entities registry — what the new device-picker lookup walks.
-  function buildEntityRegistry(prefix, deviceId) {
-    const entries = {};
-    for (const [domain, suffix, tkey] of CAPS) {
-      const entity_id = `${domain}.${prefix}_${suffix}`;
-      entries[entity_id] = {
-        entity_id,
-        device_id: deviceId,
-        translation_key: tkey,
-        platform: 'bosch_dishwasher',
-      };
-    }
-    return entries;
-  }
-
-  function makeHass(overrides = {}, mode = 'device') {
+  function makeHass(scenario) {
+    const over = typeof SCENARIOS[scenario] === 'function' ? SCENARIOS[scenario]() : (SCENARIOS[scenario] || {});
+    const all = { ...BASE, ...over };
     const states = {};
-    for (const [id, val] of Object.entries(BASE_STATES)) {
-      states[id] = { ...val, attributes: { ...val.attributes } };
+    for (const [id, v] of Object.entries(all)) {
+      const [state, attributes] = Array.isArray(v) ? v : [v, {}];
+      states[id] = { entity_id: id, state, attributes: { ...attributes } };
     }
-    for (const [id, patch] of Object.entries(overrides)) {
-      const base = states[id] || {};
-      states[id] = {
-        ...base,
-        ...patch,
-        attributes: { ...(base.attributes || {}), ...(patch.attributes || {}) },
-      };
+    const entities = {};
+    for (const [domain, suffix, tk] of CAPS) {
+      const entity_id = `${domain}.lavaplatos_${suffix}`;
+      entities[entity_id] = { entity_id, device_id: DEV, translation_key: tk, platform: 'bosch_dishwasher' };
     }
-
-    const entities = buildEntityRegistry('lavavajillas', DEVICE_ID_MAIN);
-    const devices = {
-      [DEVICE_ID_MAIN]: { id: DEVICE_ID_MAIN, name: 'Lavavajillas', name_by_user: null },
-    };
-    if (mode === 'two') {
-      Object.assign(entities, buildEntityRegistry('lavavajillas_guest', DEVICE_ID_GUEST));
-      devices[DEVICE_ID_GUEST] = { id: DEVICE_ID_GUEST, name: 'Lavavajillas invitados', name_by_user: null };
-    }
-
     return {
-      states,
-      entities,
-      devices,
+      states, entities, devices: { [DEV]: { id: DEV, name: 'Lavavajillas', name_by_user: null } },
       locale: { language: 'es' },
-      callService(domain, service, data) {
-        console.log('callService:', domain, service, data);
-      },
+      callService(d, s, data) { console.log('callService:', d, s, JSON.stringify(data)); },
     };
   }
-
-  let currentMode = 'device';
-  let currentScenario = 'running';
 
   const card = document.getElementById('card');
-
-  function applyConfig() {
-    if (currentMode === 'legacy') {
-      card.setConfig({ entity_prefix: 'lavavajillas', name: 'Lavavajillas' });
-    } else {
-      card.setConfig({ device: DEVICE_ID_MAIN, name: 'Lavavajillas' });
-    }
-    card.hass = makeHass(SCENARIOS[currentScenario] || {}, currentMode);
-  }
-
-  applyConfig();
-
-  window.setState = (scenario) => {
-    currentScenario = scenario;
-    card.hass = makeHass(SCENARIOS[scenario] || {}, currentMode);
-  };
-  window.setMode = (mode) => {
-    currentMode = mode;
-    applyConfig();
-  };
+  card.setConfig({ device: DEV, name: 'Lavavajillas' });
+  card.hass = makeHass('idle');
+  window.setState = s => { card.hass = makeHass(s); };
 </script>
 </body>
 </html>

@@ -54,18 +54,16 @@ e.g. `sensor.lavavajillas_operation_state`. The helpers `_entity(domain, suffix)
 
 **Silence button (`silence_on_demand`):** The Bosch integration reports this switch as `unavailable` while the dishwasher is off/idle — it only becomes controllable mid-cycle. The button must stay disabled (`silenceAvailable` const) when the state is `unavailable`, otherwise users see a toggle that does nothing.
 
-## Dishwasher SVG illustration (`_renderDishwasher`)
+## Dial (`_renderDial`) — v3
 
-Inline 72×100 SVG in the card header — front view inspired by Bosch Series 6 (no branding / trademarks). State is passed in (`'running' | 'finished' | 'aborted' | 'idle'`) and drives CSS animations via a class on the `<svg>`:
+The card's one visual idea: a brushed-steel bezel (CSS conic gradient, masked to a ring) around a glass window (SVG radial gradient whose stops change per phase) with a top-down spray arm. A dark central lens (r=44) keeps the readout legible; the arm turns around it.
 
-- **running** → cyan LED pulse (`led-pulse`), blinking digital display (`blink-text`), 6 falling water drops with staggered `animation-delay` (`drop-fall`)
-- **finished** → steady green LED, `"DONE"` on display
-- **aborted** → steady red LED, `"STOP"` on display
-- **idle** → `opacity: 0.55`, grey LED, no animation
-
-All animation is pure CSS on elements referenced by class — no JS timers. `content-visibility: auto` on `ha-card` pauses paint/compositing when the card scrolls off-screen, so animations don't waste cycles.
-
-**Do not add external image assets.** The SVG is intentionally self-contained so the card is still a single-file deliverable. If you need to modify the illustration, edit the SVG markup inside `_renderDishwasher()` directly.
+- `_phase()` → `idle | off | running | paused | delayed | finished | error | offline`; it becomes a class on `.dial` and `phase-*` on `.wrap`, which sets `--bd-ring` (the state colour).
+- Ring: `stroke-dashoffset` from `_ringProgress()` — program progress while running, full when finished, the remaining wait (12 h = full) while delayed.
+- Motion only where it means something: arm spin + jets + ring shimmer while running, steam while finished. `prefers-reduced-motion` stops all of it.
+- A 30 s `_tick` re-renders minutes-left / "starts at" between state changes.
+- Config is a `hide` list (`hiddenFrom()`), so new parts show by default; legacy `sensors`/`controls` are read and migrated by the editor.
+- `dev/test.html` stubs `<ha-icon>` with the MDI webfont (linked in the document head too — `@font-face` inside a shadow root is ignored).
 
 ## Consumed entities (verified against live HA)
 

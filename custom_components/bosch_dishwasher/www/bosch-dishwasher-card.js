@@ -1,364 +1,369 @@
-var Re=Object.defineProperty;var Te=(r,e,t)=>e in r?Re(r,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):r[e]=t;var N=(r,e,t)=>Te(r,typeof e!="symbol"?e+"":e,t);var F=globalThis,W=F.ShadowRoot&&(F.ShadyCSS===void 0||F.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,q=Symbol(),ce=new WeakMap,O=class{constructor(e,t,s){if(this._$cssResult$=!0,s!==q)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(W&&e===void 0){let s=t!==void 0&&t.length===1;s&&(e=ce.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),s&&ce.set(t,e))}return e}toString(){return this.cssText}},de=r=>new O(typeof r=="string"?r:r+"",void 0,q),V=(r,...e)=>{let t=r.length===1?r[0]:e.reduce((s,i,o)=>s+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+r[o+1],r[0]);return new O(t,r,q)},he=(r,e)=>{if(W)r.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let s=document.createElement("style"),i=F.litNonce;i!==void 0&&s.setAttribute("nonce",i),s.textContent=t.cssText,r.appendChild(s)}},Y=W?r=>r:r=>r instanceof CSSStyleSheet?(e=>{let t="";for(let s of e.cssRules)t+=s.cssText;return de(t)})(r):r;var{is:Pe,defineProperty:Le,getOwnPropertyDescriptor:Ie,getOwnPropertyNames:Ue,getOwnPropertySymbols:De,getPrototypeOf:Me}=Object,y=globalThis,pe=y.trustedTypes,He=pe?pe.emptyScript:"",ze=y.reactiveElementPolyfillSupport,K=(r,e)=>r,J={toAttribute(r,e){switch(e){case Boolean:r=r?He:null;break;case Object:case Array:r=r==null?r:JSON.stringify(r)}return r},fromAttribute(r,e){let t=r;switch(e){case Boolean:t=r!==null;break;case Number:t=r===null?null:Number(r);break;case Object:case Array:try{t=JSON.parse(r)}catch{t=null}}return t}},ue=(r,e)=>!Pe(r,e),_e={attribute:!0,type:String,converter:J,reflect:!1,useDefault:!1,hasChanged:ue};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),y.litPropertyMetadata??(y.litPropertyMetadata=new WeakMap);var m=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??(this.l=[])).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=_e){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let s=Symbol(),i=this.getPropertyDescriptor(e,s,t);i!==void 0&&Le(this.prototype,e,i)}}static getPropertyDescriptor(e,t,s){let{get:i,set:o}=Ie(this.prototype,e)??{get(){return this[t]},set(n){this[t]=n}};return{get:i,set(n){let c=i?.call(this);o?.call(this,n),this.requestUpdate(e,c,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??_e}static _$Ei(){if(this.hasOwnProperty(K("elementProperties")))return;let e=Me(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(K("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(K("properties"))){let t=this.properties,s=[...Ue(t),...De(t)];for(let i of s)this.createProperty(i,t[i])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[s,i]of t)this.elementProperties.set(s,i)}this._$Eh=new Map;for(let[t,s]of this.elementProperties){let i=this._$Eu(t,s);i!==void 0&&this._$Eh.set(i,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let s=new Set(e.flat(1/0).reverse());for(let i of s)t.unshift(Y(i))}else e!==void 0&&t.push(Y(e));return t}static _$Eu(e,t){let s=t.attribute;return s===!1?void 0:typeof s=="string"?s:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??(this._$EO=new Set)).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let s of t.keys())this.hasOwnProperty(s)&&(e.set(s,this[s]),delete this[s]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return he(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,s){this._$AK(e,s)}_$ET(e,t){let s=this.constructor.elementProperties.get(e),i=this.constructor._$Eu(e,s);if(i!==void 0&&s.reflect===!0){let o=(s.converter?.toAttribute!==void 0?s.converter:J).toAttribute(t,s.type);this._$Em=e,o==null?this.removeAttribute(i):this.setAttribute(i,o),this._$Em=null}}_$AK(e,t){let s=this.constructor,i=s._$Eh.get(e);if(i!==void 0&&this._$Em!==i){let o=s.getPropertyOptions(i),n=typeof o.converter=="function"?{fromAttribute:o.converter}:o.converter?.fromAttribute!==void 0?o.converter:J;this._$Em=i;let c=n.fromAttribute(t,o.type);this[i]=c??this._$Ej?.get(i)??c,this._$Em=null}}requestUpdate(e,t,s,i=!1,o){if(e!==void 0){let n=this.constructor;if(i===!1&&(o=this[e]),s??(s=n.getPropertyOptions(e)),!((s.hasChanged??ue)(o,t)||s.useDefault&&s.reflect&&o===this._$Ej?.get(e)&&!this.hasAttribute(n._$Eu(e,s))))return;this.C(e,t,s)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:s,reflect:i,wrapped:o},n){s&&!(this._$Ej??(this._$Ej=new Map)).has(e)&&(this._$Ej.set(e,n??t??this[e]),o!==!0||n!==void 0)||(this._$AL.has(e)||(this.hasUpdated||s||(t=void 0),this._$AL.set(e,t)),i===!0&&this._$Em!==e&&(this._$Eq??(this._$Eq=new Set)).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[i,o]of this._$Ep)this[i]=o;this._$Ep=void 0}let s=this.constructor.elementProperties;if(s.size>0)for(let[i,o]of s){let{wrapped:n}=o,c=this[i];n!==!0||this._$AL.has(i)||c===void 0||this.C(i,void 0,o,c)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(s=>s.hostUpdate?.()),this.update(t)):this._$EM()}catch(s){throw e=!1,this._$EM(),s}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&(this._$Eq=this._$Eq.forEach(t=>this._$ET(t,this[t]))),this._$EM()}updated(e){}firstUpdated(e){}};m.elementStyles=[],m.shadowRootOptions={mode:"open"},m[K("elementProperties")]=new Map,m[K("finalized")]=new Map,ze?.({ReactiveElement:m}),(y.reactiveElementVersions??(y.reactiveElementVersions=[])).push("2.1.2");var T=globalThis,ge=r=>r,G=T.trustedTypes,fe=G?G.createPolicy("lit-html",{createHTML:r=>r}):void 0,we="$lit$",$=`lit$${Math.random().toFixed(9).slice(2)}$`,xe="?"+$,je=`<${xe}>`,A=document,P=()=>A.createComment(""),L=r=>r===null||typeof r!="object"&&typeof r!="function",ie=Array.isArray,Be=r=>ie(r)||typeof r?.[Symbol.iterator]=="function",Q=`[ 	
-\f\r]`,R=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,me=/-->/g,be=/>/g,w=RegExp(`>|${Q}(?:([^\\s"'>=/]+)(${Q}*=${Q}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),ye=/'/g,$e=/"/g,Ae=/^(?:script|style|textarea|title)$/i,re=r=>(e,...t)=>({_$litType$:r,strings:e,values:t}),a=re(1),et=re(2),tt=re(3),k=Symbol.for("lit-noChange"),_=Symbol.for("lit-nothing"),ve=new WeakMap,x=A.createTreeWalker(A,129);function ke(r,e){if(!ie(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return fe!==void 0?fe.createHTML(e):e}var Fe=(r,e)=>{let t=r.length-1,s=[],i,o=e===2?"<svg>":e===3?"<math>":"",n=R;for(let c=0;c<t;c++){let l=r[c],h,p,d=-1,g=0;for(;g<l.length&&(n.lastIndex=g,p=n.exec(l),p!==null);)g=n.lastIndex,n===R?p[1]==="!--"?n=me:p[1]!==void 0?n=be:p[2]!==void 0?(Ae.test(p[2])&&(i=RegExp("</"+p[2],"g")),n=w):p[3]!==void 0&&(n=w):n===w?p[0]===">"?(n=i??R,d=-1):p[1]===void 0?d=-2:(d=n.lastIndex-p[2].length,h=p[1],n=p[3]===void 0?w:p[3]==='"'?$e:ye):n===$e||n===ye?n=w:n===me||n===be?n=R:(n=w,i=void 0);let f=n===w&&r[c+1].startsWith("/>")?" ":"";o+=n===R?l+je:d>=0?(s.push(h),l.slice(0,d)+we+l.slice(d)+$+f):l+$+(d===-2?c:f)}return[ke(r,o+(r[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),s]},I=class r{constructor({strings:e,_$litType$:t},s){let i;this.parts=[];let o=0,n=0,c=e.length-1,l=this.parts,[h,p]=Fe(e,t);if(this.el=r.createElement(h,s),x.currentNode=this.el.content,t===2||t===3){let d=this.el.content.firstChild;d.replaceWith(...d.childNodes)}for(;(i=x.nextNode())!==null&&l.length<c;){if(i.nodeType===1){if(i.hasAttributes())for(let d of i.getAttributeNames())if(d.endsWith(we)){let g=p[n++],f=i.getAttribute(d).split($),v=/([.?@])?(.*)/.exec(g);l.push({type:1,index:o,name:v[2],strings:f,ctor:v[1]==="."?Z:v[1]==="?"?ee:v[1]==="@"?te:E}),i.removeAttribute(d)}else d.startsWith($)&&(l.push({type:6,index:o}),i.removeAttribute(d));if(Ae.test(i.tagName)){let d=i.textContent.split($),g=d.length-1;if(g>0){i.textContent=G?G.emptyScript:"";for(let f=0;f<g;f++)i.append(d[f],P()),x.nextNode(),l.push({type:2,index:++o});i.append(d[g],P())}}}else if(i.nodeType===8)if(i.data===xe)l.push({type:2,index:o});else{let d=-1;for(;(d=i.data.indexOf($,d+1))!==-1;)l.push({type:7,index:o}),d+=$.length-1}o++}}static createElement(e,t){let s=A.createElement("template");return s.innerHTML=e,s}};function S(r,e,t=r,s){if(e===k)return e;let i=s!==void 0?t._$Co?.[s]:t._$Cl,o=L(e)?void 0:e._$litDirective$;return i?.constructor!==o&&(i?._$AO?.(!1),o===void 0?i=void 0:(i=new o(r),i._$AT(r,t,s)),s!==void 0?(t._$Co??(t._$Co=[]))[s]=i:t._$Cl=i),i!==void 0&&(e=S(r,i._$AS(r,e.values),i,s)),e}var X=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:s}=this._$AD,i=(e?.creationScope??A).importNode(t,!0);x.currentNode=i;let o=x.nextNode(),n=0,c=0,l=s[0];for(;l!==void 0;){if(n===l.index){let h;l.type===2?h=new U(o,o.nextSibling,this,e):l.type===1?h=new l.ctor(o,l.name,l.strings,this,e):l.type===6&&(h=new se(o,this,e)),this._$AV.push(h),l=s[++c]}n!==l?.index&&(o=x.nextNode(),n++)}return x.currentNode=A,i}p(e){let t=0;for(let s of this._$AV)s!==void 0&&(s.strings!==void 0?(s._$AI(e,s,t),t+=s.strings.length-2):s._$AI(e[t])),t++}},U=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,s,i){this.type=2,this._$AH=_,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=s,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=S(this,e,t),L(e)?e===_||e==null||e===""?(this._$AH!==_&&this._$AR(),this._$AH=_):e!==this._$AH&&e!==k&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Be(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==_&&L(this._$AH)?this._$AA.nextSibling.data=e:this.T(A.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:s}=e,i=typeof s=="number"?this._$AC(e):(s.el===void 0&&(s.el=I.createElement(ke(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===i)this._$AH.p(t);else{let o=new X(i,this),n=o.u(this.options);o.p(t),this.T(n),this._$AH=o}}_$AC(e){let t=ve.get(e.strings);return t===void 0&&ve.set(e.strings,t=new I(e)),t}k(e){ie(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,s,i=0;for(let o of e)i===t.length?t.push(s=new r(this.O(P()),this.O(P()),this,this.options)):s=t[i],s._$AI(o),i++;i<t.length&&(this._$AR(s&&s._$AB.nextSibling,i),t.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let s=ge(e).nextSibling;ge(e).remove(),e=s}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},E=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,s,i,o){this.type=1,this._$AH=_,this._$AN=void 0,this.element=e,this.name=t,this._$AM=i,this.options=o,s.length>2||s[0]!==""||s[1]!==""?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=_}_$AI(e,t=this,s,i){let o=this.strings,n=!1;if(o===void 0)e=S(this,e,t,0),n=!L(e)||e!==this._$AH&&e!==k,n&&(this._$AH=e);else{let c=e,l,h;for(e=o[0],l=0;l<o.length-1;l++)h=S(this,c[s+l],t,l),h===k&&(h=this._$AH[l]),n||(n=!L(h)||h!==this._$AH[l]),h===_?e=_:e!==_&&(e+=(h??"")+o[l+1]),this._$AH[l]=h}n&&!i&&this.j(e)}j(e){e===_?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Z=class extends E{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===_?void 0:e}},ee=class extends E{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==_)}},te=class extends E{constructor(e,t,s,i,o){super(e,t,s,i,o),this.type=5}_$AI(e,t=this){if((e=S(this,e,t,0)??_)===k)return;let s=this._$AH,i=e===_&&s!==_||e.capture!==s.capture||e.once!==s.once||e.passive!==s.passive,o=e!==_&&(s===_||i);i&&this.element.removeEventListener(this.name,this,s),o&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},se=class{constructor(e,t,s){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(e){S(this,e)}};var We=T.litHtmlPolyfillSupport;We?.(I,U),(T.litHtmlVersions??(T.litHtmlVersions=[])).push("3.3.2");var Se=(r,e,t)=>{let s=t?.renderBefore??e,i=s._$litPart$;if(i===void 0){let o=t?.renderBefore??null;s._$litPart$=i=new U(e.insertBefore(P(),o),o,void 0,t??{})}return i._$AI(r),i};var D=globalThis,b=class extends m{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var t;let e=super.createRenderRoot();return(t=this.renderOptions).renderBefore??(t.renderBefore=e.firstChild),e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=Se(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return k}};b._$litElement$=!0,b.finalized=!0,D.litElementHydrateSupport?.({LitElement:b});var Ve=D.litElementPolyfillSupport;Ve?.({LitElement:b});(D.litElementVersions??(D.litElementVersions=[])).push("4.2.2");var C={en:{controls:"CONTROLS",sensors_section:"SENSORS",door:"Door",door_open:"\u26A0 Open",door_closed:"Closed",salt:"Salt",salt_low:"\u26A0 Low",ok:"OK",rinse_aid:"Rinse aid",remote:"Remote",connected:"Connected",progress:"Progress",on:"ON",off:"OFF",yes:"Yes",no:"No",power:"Power",turbo:"TURBO",silence:"SILENCE",extra_dry:"EXTRA DRY",half_load:"HALF LOAD",child_lock:"CHILD LOCK",stop:"\u23F9 STOP",stopped:"Stopped",running:"\u25CF RUNNING",finished:"\u2713 FINISHED",aborted:"\u26A0 ABORTED",idle:"IDLE",delayed_start:"DELAYED",starts_at:"Starts at",sensors_title:"Sensors",controls_title:"Controls",show_all:"Show all",select_device_hint:"Open the editor and pick a Bosch dishwasher device to start.",start:"\u25B6 START",start_at:"\u25B6 START AT",delay:"Start",delay_now:"Now",energy:"Energy",water:"Water",forecast_hint:"expected",why_door:"Close the door to start",why_remote:"Enable remote start on the dishwasher",why_program:"Pick a program",why_offline:"Dishwasher offline",cancel_delay:"\u23F9 CANCEL",link:"Link",link_local:"Local",link_cloud:"Cloud",link_offline:"Offline",care:"Machine care",care_in:"in {n} runs",care_due:"\u26A0 Due now",problems:"Check",washes:"Washes"},es:{controls:"CONTROLES",sensors_section:"SENSORES",door:"Puerta",door_open:"\u26A0 Abierta",door_closed:"Cerrada",salt:"Sal",salt_low:"\u26A0 Baja",ok:"OK",rinse_aid:"Abrillantador",remote:"Remoto",connected:"Conectado",progress:"Progreso",on:"ON",off:"OFF",yes:"S\xED",no:"No",power:"Encendido",turbo:"TURBO",silence:"SILENCIO",extra_dry:"EXTRA SECO",half_load:"MEDIA CARGA",child_lock:"BLOQUEO",stop:"\u23F9 DETENER",stopped:"Detenido",running:"\u25CF EN MARCHA",finished:"\u2713 FINALIZADO",aborted:"\u26A0 CANCELADO",idle:"INACTIVO",delayed_start:"DIFERIDO",starts_at:"Inicia a las",sensors_title:"Sensores",controls_title:"Controles",show_all:"Mostrar todo",select_device_hint:"Abre el editor y elige un lavavajillas Bosch para empezar.",start:"\u25B6 INICIAR",start_at:"\u25B6 INICIAR A LAS",delay:"Inicio",delay_now:"Ahora",energy:"Energ\xEDa",water:"Agua",forecast_hint:"previsto",why_door:"Cierra la puerta para iniciar",why_remote:"Activa el inicio remoto en el lavavajillas",why_program:"Elige un programa",why_offline:"Lavavajillas desconectado",cancel_delay:"\u23F9 CANCELAR",link:"Conexi\xF3n",link_local:"Local",link_cloud:"Nube",link_offline:"Sin conexi\xF3n",care:"Cuidado m\xE1quina",care_in:"en {n} lavados",care_due:"\u26A0 Ahora",problems:"Revisar",washes:"Lavados"}},oe=[{key:"door",icon:"\u{1F6AA}",labelKey:"door"},{key:"salt_warning",icon:"\u{1F9C2}",labelKey:"salt"},{key:"rinse_warning",icon:"\u{1F4A7}",labelKey:"rinse_aid"},{key:"remote_control",icon:"\u{1F4E1}",labelKey:"remote"},{key:"connected",icon:"\u{1F517}",labelKey:"connected"},{key:"energy_forecast",icon:"\u26A1",labelKey:"energy"},{key:"water_forecast",icon:"\u{1F6B0}",labelKey:"water"},{key:"transport",icon:"\u{1F3E0}",labelKey:"link"},{key:"machine_care",icon:"\u{1F6E0}",labelKey:"care"},{key:"programs_started",icon:"\u{1F522}",labelKey:"washes"},{key:"problems",icon:"\u26A0",labelKey:"problems"}],Ge=["aqua_stop","low_water_pressure","salt_lack","rinse_aid_lack","check_filter","drain_pump_blocked","draining_not_possible","waterheater_calcified","internal_error","machine_care_reminder","machine_care_filter_reminder","filter_cleaning_reminder"],Oe=[{key:"power",type:"toggle",icon:"\u23FB",labelKey:"power"},{key:"selected_program",type:"select",icon:"",labelKey:null},{key:"stop_program",type:"button",icon:"",labelKey:"stop"},{key:"start_program",type:"start",icon:"\u25B6",labelKey:"start"},{key:"vario_speed",type:"toggle",icon:"\u26A1",labelKey:"turbo"},{key:"silence_on_demand",type:"toggle",icon:"\u{1F507}",labelKey:"silence"},{key:"extra_dry",type:"toggle",icon:"\u{1F321}",labelKey:"extra_dry"},{key:"half_load",type:"toggle",icon:"\xBD",labelKey:"half_load"},{key:"child_lock",type:"toggle",icon:"\u{1F512}",labelKey:"child_lock"}],z=oe.map(r=>r.key),j=["power","selected_program","stop_program","start_program","vario_speed","silence_on_demand","extra_dry","half_load"],qe=[0,1,2,3,4,6,8],Ee={dishcare_dishwasher_program_intensiv_70:"Intensive 70\xB0C",dishcare_dishwasher_program_auto_2:"Auto 2",dishcare_dishwasher_program_eco_50:"Eco 50\xB0C",dishcare_dishwasher_program_pre_rinse:"Pre-rinse",dishcare_dishwasher_program_night_wash:"Night wash",dishcare_dishwasher_program_kurz_60:"Speed 60\xB0C",dishcare_dishwasher_program_machine_care:"Machine care",dishcare_dishwasher_program_quick_45:"Quick 45\xB0C",dishcare_dishwasher_program_intensiv_power:"Intensive power",dishcare_dishwasher_program_super_60:"Super 60\xB0C",dishcare_dishwasher_program_mixed_load:"Mixed load",dishcare_dishwasher_program_glas_40:"Glass 40\xB0C"};function Ce(r){return!r||r==="unavailable"||r==="unknown"?r:Ee[r]?Ee[r]:r.replace(/^.*_program_/,"").replace(/_(\d+)$/," $1\xB0C").replace(/_/g," ").replace(/\b\w/g,e=>e.toUpperCase())}var Ne={power:{domain:"switch",translationKey:"power"},child_lock:{domain:"switch",translationKey:"child_lock"},vario_speed:{domain:"switch",translationKey:"vario_speed_plus"},silence_on_demand:{domain:"switch",translationKey:"silence_on_demand"},extra_dry:{domain:"switch",translationKey:"extra_dry"},half_load:{domain:"switch",translationKey:"half_load"},active_program:{domain:"select",translationKey:"active_program"},selected_program:{domain:"select",translationKey:"selected_program"},door:{domain:"sensor",translationKey:"door_state"},operation_state:{domain:"sensor",translationKey:"operation_state"},program_progress:{domain:"sensor",translationKey:"program_progress"},program_finish_time:{domain:"sensor",translationKey:"remaining_program_time"},salt_warning:{domain:"binary_sensor",translationKey:"salt_nearly_empty"},rinse_warning:{domain:"binary_sensor",translationKey:"rinse_aid_nearly_empty"},remote_control:{domain:"binary_sensor",translationKey:"remote_control"},connected:{domain:"binary_sensor",translationKey:"connected"},start_in_relative:{domain:"sensor",translationKey:"start_in_relative"},stop_program:{domain:"button",translationKey:"stop_program"},start_program:{domain:"button",translationKey:"start_program"},start_delay:{domain:"number",translationKey:"start_delay"},energy_forecast:{domain:"sensor",translationKey:"energy_forecast"},water_forecast:{domain:"sensor",translationKey:"water_forecast"},remote_start:{domain:"binary_sensor",translationKey:"remote_control_start_allowed"},transport:{domain:"sensor",translationKey:"transport"},machine_care:{domain:"sensor",translationKey:"machine_care_remaining_runs"},programs_started:{domain:"sensor",translationKey:"programs_started"}},M=class extends b{setConfig(e){this.config={sensors:z,controls:j,...e}}static getStubConfig(e){let t="";if(e?.entities){for(let s of Object.values(e.entities))if(s.platform==="bosch_dishwasher"&&s.device_id){t=s.device_id;break}}return{type:"custom:bosch-dishwasher-card",device:t,sensors:z,controls:j}}static getConfigElement(){return document.createElement("bosch-dishwasher-card-editor")}getCardSize(){return 4}getGridOptions(){return{columns:12,rows:"auto",min_columns:6,min_rows:3,max_columns:12}}_t(e){let t=(this.hass?.locale?.language??"en").split("-")[0];return(C[t]??C.en)[e]??C.en[e]??e}_entityId(e){let t=Ne[e];if(!(!t||!this.config.device||!this.hass?.entities)){for(let s of Object.values(this.hass.entities))if(s.device_id===this.config.device&&s.entity_id?.startsWith(`${t.domain}.`)&&s.translation_key===t.translationKey)return s.entity_id}}_entity(e){let t=this._entityId(e);return t?this.hass?.states?.[t]:void 0}_state(e){return this._entity(e)?.state??"unavailable"}_attr(e,t){return this._entity(e)?.attributes?.[t]}_call(e,t,s={}){let i=this._entityId(e);!i||!this.hass||this.hass.callService(i.split(".")[0],t,{entity_id:i,...s})}_problemEntities(){return!this.config.device||!this.hass?.entities?[]:Object.values(this.hass.entities).filter(e=>e.device_id===this.config.device&&e.platform==="bosch_dishwasher"&&e.entity_id?.startsWith("binary_sensor.")&&Ge.includes(e.translation_key))}_watchedEntities(){return[...Object.keys(Ne).map(e=>this._entityId(e)).filter(Boolean),...this._problemEntities().map(e=>e.entity_id)]}shouldUpdate(e){if(e.has("config"))return!0;if(!e.has("hass"))return!1;let t=e.get("hass");if(!t)return!0;for(let s of this._watchedEntities())if(t.states[s]!==this.hass.states[s])return!0;return!1}_operationState(){return this._state("operation_state").toLowerCase()}_isRunning(){let e=this._operationState();return e==="run"||e==="running"}_badge(){let e=this._operationState();return e==="run"||e==="running"?{text:this._t("running"),cls:"badge-running"}:e==="finished"||e==="finish"?{text:this._t("finished"),cls:"badge-finished"}:e==="aborting"||e==="aborted"?{text:this._t("aborted"),cls:"badge-aborted"}:e==="delayed_start"||e==="delayedstart"?{text:this._t("delayed_start"),cls:"badge-delayed"}:{text:e?e.toUpperCase():this._t("idle"),cls:"badge-idle"}}_startTime(){let e=this._state("start_in_relative");if(!e||e==="unavailable"||e==="unknown")return null;if(/^\d{4}-\d{2}-\d{2}T/.test(e)){let t=new Date(e);if(!Number.isNaN(t.getTime()))return t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}return null}_isWarning(e){let t=this._state(e).toLowerCase();return t==="on"||t==="true"||t==="present"||t==="confirmed"}_progress(){let e=parseInt(this._state("program_progress"),10);return Number.isNaN(e)?0:Math.min(100,Math.max(0,e))}_finishTime(){let e=this._state("program_finish_time");if(!e||e==="unavailable"||e==="unknown"||e==="0")return null;if(/^\d{4}-\d{2}-\d{2}T/.test(e)){let t=new Date(e);if(!Number.isNaN(t.getTime()))return t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}return e}_renderDishwasher(e){return a`
-      <svg class="bosch-dw ${e}" viewBox="0 0 80 110" width="72" height="100" aria-hidden="true">
-        <defs>
-          <linearGradient id="dw-door" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#2a3441"/>
-            <stop offset="50%"  stop-color="#1f2833"/>
-            <stop offset="100%" stop-color="#161b22"/>
-          </linearGradient>
-          <linearGradient id="dw-gloss" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.1"/>
-            <stop offset="40%"  stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="dw-handle" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#555d66"/>
-            <stop offset="50%"  stop-color="#8b949e"/>
-            <stop offset="100%" stop-color="#30363d"/>
-          </linearGradient>
-          <clipPath id="dw-door-clip">
-            <rect x="6" y="26" width="68" height="74" rx="2"/>
-          </clipPath>
-        </defs>
-        <ellipse cx="40" cy="106" rx="32" ry="1.8" fill="#000" opacity="0.35"/>
-        <rect x="10" y="100" width="5" height="4" fill="#0d1117"/>
-        <rect x="65" y="100" width="5" height="4" fill="#0d1117"/>
-        <rect x="6" y="26" width="68" height="74" rx="2" fill="url(#dw-door)" stroke="#30363d" stroke-width="1"/>
-        <rect x="6" y="26" width="68" height="74" rx="2" fill="url(#dw-gloss)"/>
-        <g clip-path="url(#dw-door-clip)" class="water-drops">
-          <circle class="drop d1" cx="18" cy="30" r="1.2" fill="#48cae4"/>
-          <circle class="drop d2" cx="32" cy="28" r="1.0" fill="#48cae4"/>
-          <circle class="drop d3" cx="48" cy="31" r="1.3" fill="#48cae4"/>
-          <circle class="drop d4" cx="62" cy="29" r="1.0" fill="#48cae4"/>
-          <circle class="drop d5" cx="24" cy="32" r="1.1" fill="#48cae4"/>
-          <circle class="drop d6" cx="56" cy="30" r="1.2" fill="#48cae4"/>
-        </g>
-        <rect x="32" y="62" width="16" height="0.8" fill="#8b949e" opacity="0.25"/>
-        <rect x="6" y="6" width="68" height="16" rx="1.5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-        <circle cx="12" cy="14" r="1.8" class="led"/>
-        <circle cx="12" cy="14" r="2.8" class="led-glow"/>
-        <rect x="28" y="10" width="24" height="8" rx="0.8" fill="#001015" stroke="#00b4d830" stroke-width="0.4"/>
-        <text x="40" y="16" text-anchor="middle" font-size="5" font-family="monospace" font-weight="bold" fill="#00b4d8" class="display-text">${e==="running"?"\u2022\u2022\u2022\u2022":e==="finished"?"DONE":e==="aborted"?"STOP":"----"}</text>
-        <circle cx="60" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="64" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="68" cy="12" r="0.8" fill="#30363d"/>
-        <circle cx="60" cy="16" r="0.8" fill="#30363d"/>
-        <circle cx="64" cy="16" r="0.8" fill="#30363d"/>
-        <circle cx="68" cy="16" r="0.8" fill="#30363d"/>
-        <rect x="14" y="29" width="52" height="4" rx="2" fill="url(#dw-handle)"/>
-      </svg>
-    `}_renderSensor(e){switch(e.key){case"door":{let t=this._state("door").toLowerCase()==="open";return a`
-          <div class="sensor ${t?"warn":""}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t?this._t("door_open"):this._t("door_closed")}</span>
-          </div>`}case"salt_warning":{let t=this._isWarning("salt_warning");return a`
-          <div class="sensor ${t?"warn":""}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t?this._t("salt_low"):this._t("ok")}</span>
-          </div>`}case"rinse_warning":{let t=this._isWarning("rinse_warning");return a`
-          <div class="sensor ${t?"warn":""}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t?this._t("salt_low"):this._t("ok")}</span>
-          </div>`}case"remote_control":{let t=this._state("remote_control")==="on";return a`
-          <div class="sensor">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t?this._t("on"):this._t("off")}</span>
-          </div>`}case"connected":{let t=this._state("connected")==="on";return a`
-          <div class="sensor ${t?"":"warn"}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t?this._t("yes"):this._t("no")}</span>
-          </div>`}case"energy_forecast":case"water_forecast":{let t=this._state(e.key);return/^\d+(\.\d+)?$/.test(t)?a`
-          <div class="sensor" title="${this._t("forecast_hint")}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)} <small>${this._t("forecast_hint")}</small></span>
-            <span class="sensor-value">${Math.round(Number(t))}%</span>
-          </div>`:a``}case"transport":{let t=this._state("transport");if(t==="unavailable"||t==="unknown")return a``;let s=t==="local"?this._t("link_local"):t==="cloud"?this._t("link_cloud"):this._t("link_offline");return a`
-          <div class="sensor ${t==="offline"?"warn":""}">
-            <span class="sensor-icon">${t==="local"?"\u{1F3E0}":t==="cloud"?"\u2601":"\u26D4"}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${s}</span>
-          </div>`}case"machine_care":{let t=parseInt(this._state("machine_care"),10);if(Number.isNaN(t))return a``;let s=t<=0;return a`
-          <div class="sensor ${s?"warn":""}">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${s?this._t("care_due"):this._t("care_in").replace("{n}",t)}</span>
-          </div>`}case"programs_started":{let t=parseInt(this._state("programs_started"),10);return Number.isNaN(t)?a``:a`
-          <div class="sensor">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${t}</span>
-          </div>`}case"problems":{let t=this._problemEntities().map(i=>this.hass.states[i.entity_id]).filter(i=>i?.state==="on");if(t.length===0)return a``;let s=t.map(i=>(i.attributes.friendly_name??"").replace(/^.*?(Lavaplatos|Lavavajillas|Dishwasher)\s*/i,"")).join(", ");return a`
-          <div class="sensor warn wide-tile">
-            <span class="sensor-icon">${e.icon}</span>
-            <span class="sensor-label">${this._t(e.labelKey)}</span>
-            <span class="sensor-value">${s}</span>
-          </div>`}default:return a``}}_delayMinutes(){let e=parseInt(this._state("start_delay"),10);return Number.isNaN(e)?0:e}_setDelay(e){this._call("start_delay","set_value",{value:e})}_startBlocker(){if(this._state("connected")==="off")return this._t("why_offline");if(this._state("door").toLowerCase()==="open")return this._t("why_door");if(this._state("remote_start")==="off")return this._t("why_remote");let t=this._state("selected_program");return!t||t==="unknown"||t==="unavailable"?this._t("why_program"):null}_renderStartRow(e,t){if(!this._entityId("start_program"))return a``;if(e)return a``;if(t)return a`
-        <div class="start-row">
-          <button class="ctrl-btn danger wide" @click=${()=>this._call("stop_program","press")}>
-            ${this._t("cancel_delay")}
-          </button>
-        </div>`;let s=this._delayMinutes(),i=this._startBlocker(),o=s>0?new Date(Date.now()+s*6e4).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):null,n=!!this._entityId("start_delay");return a`
-      ${n?a`
-        <div class="delay-row">
+var Se=Object.defineProperty;var Ee=(r,e,t)=>e in r?Se(r,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):r[e]=t;var S=(r,e,t)=>Ee(r,typeof e!="symbol"?e+"":e,t);var D=globalThis,L=D.ShadowRoot&&(D.ShadyCSS===void 0||D.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,K=Symbol(),ae=new WeakMap,E=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==K)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(L&&e===void 0){let i=t!==void 0&&t.length===1;i&&(e=ae.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&ae.set(t,e))}return e}toString(){return this.cssText}},ne=r=>new E(typeof r=="string"?r:r+"",void 0,K),H=(r,...e)=>{let t=r.length===1?r[0]:e.reduce((i,s,a)=>i+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+r[a+1],r[0]);return new E(t,r,K)},oe=(r,e)=>{if(L)r.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let i=document.createElement("style"),s=D.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=t.cssText,r.appendChild(i)}},V=L?r=>r:r=>r instanceof CSSStyleSheet?(e=>{let t="";for(let i of e.cssRules)t+=i.cssText;return ne(t)})(r):r;var{is:Ce,defineProperty:Pe,getOwnPropertyDescriptor:Me,getOwnPropertyNames:Ne,getOwnPropertySymbols:Oe,getPrototypeOf:ze}=Object,b=globalThis,le=b.trustedTypes,Re=le?le.emptyScript:"",Ie=b.reactiveElementPolyfillSupport,C=(r,e)=>r,Y={toAttribute(r,e){switch(e){case Boolean:r=r?Re:null;break;case Object:case Array:r=r==null?r:JSON.stringify(r)}return r},fromAttribute(r,e){let t=r;switch(e){case Boolean:t=r!==null;break;case Number:t=r===null?null:Number(r);break;case Object:case Array:try{t=JSON.parse(r)}catch{t=null}}return t}},ce=(r,e)=>!Ce(r,e),de={attribute:!0,type:String,converter:Y,reflect:!1,useDefault:!1,hasChanged:ce};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),b.litPropertyMetadata??(b.litPropertyMetadata=new WeakMap);var m=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??(this.l=[])).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=de){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(e,i,t);s!==void 0&&Pe(this.prototype,e,s)}}static getPropertyDescriptor(e,t,i){let{get:s,set:a}=Me(this.prototype,e)??{get(){return this[t]},set(n){this[t]=n}};return{get:s,set(n){let l=s?.call(this);a?.call(this,n),this.requestUpdate(e,l,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??de}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let e=ze(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let t=this.properties,i=[...Ne(t),...Oe(t)];for(let s of i)this.createProperty(s,t[s])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[i,s]of t)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[t,i]of this.elementProperties){let s=this._$Eu(t,i);s!==void 0&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let i=new Set(e.flat(1/0).reverse());for(let s of i)t.unshift(V(s))}else e!==void 0&&t.push(V(e));return t}static _$Eu(e,t){let i=t.attribute;return i===!1?void 0:typeof i=="string"?i:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??(this._$EO=new Set)).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return oe(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){let i=this.constructor.elementProperties.get(e),s=this.constructor._$Eu(e,i);if(s!==void 0&&i.reflect===!0){let a=(i.converter?.toAttribute!==void 0?i.converter:Y).toAttribute(t,i.type);this._$Em=e,a==null?this.removeAttribute(s):this.setAttribute(s,a),this._$Em=null}}_$AK(e,t){let i=this.constructor,s=i._$Eh.get(e);if(s!==void 0&&this._$Em!==s){let a=i.getPropertyOptions(s),n=typeof a.converter=="function"?{fromAttribute:a.converter}:a.converter?.fromAttribute!==void 0?a.converter:Y;this._$Em=s;let l=n.fromAttribute(t,a.type);this[s]=l??this._$Ej?.get(s)??l,this._$Em=null}}requestUpdate(e,t,i,s=!1,a){if(e!==void 0){let n=this.constructor;if(s===!1&&(a=this[e]),i??(i=n.getPropertyOptions(e)),!((i.hasChanged??ce)(a,t)||i.useDefault&&i.reflect&&a===this._$Ej?.get(e)&&!this.hasAttribute(n._$Eu(e,i))))return;this.C(e,t,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:s,wrapped:a},n){i&&!(this._$Ej??(this._$Ej=new Map)).has(e)&&(this._$Ej.set(e,n??t??this[e]),a!==!0||n!==void 0)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),s===!0&&this._$Em!==e&&(this._$Eq??(this._$Eq=new Set)).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[s,a]of this._$Ep)this[s]=a;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,a]of i){let{wrapped:n}=a,l=this[s];n!==!0||this._$AL.has(s)||l===void 0||this.C(s,void 0,a,l)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(t)):this._$EM()}catch(i){throw e=!1,this._$EM(),i}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&(this._$Eq=this._$Eq.forEach(t=>this._$ET(t,this[t]))),this._$EM()}updated(e){}firstUpdated(e){}};m.elementStyles=[],m.shadowRootOptions={mode:"open"},m[C("elementProperties")]=new Map,m[C("finalized")]=new Map,Ie?.({ReactiveElement:m}),(b.reactiveElementVersions??(b.reactiveElementVersions=[])).push("2.1.2");var M=globalThis,he=r=>r,q=M.trustedTypes,pe=q?q.createPolicy("lit-html",{createHTML:r=>r}):void 0,be="$lit$",y=`lit$${Math.random().toFixed(9).slice(2)}$`,ye="?"+y,je=`<${ye}>`,w=document,N=()=>w.createComment(""),O=r=>r===null||typeof r!="object"&&typeof r!="function",ie=Array.isArray,Te=r=>ie(r)||typeof r?.[Symbol.iterator]=="function",J=`[ 	
+\f\r]`,P=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ue=/-->/g,fe=/>/g,v=RegExp(`>|${J}(?:([^\\s"'>=/]+)(${J}*=${J}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),_e=/'/g,me=/"/g,ve=/^(?:script|style|textarea|title)$/i,se=r=>(e,...t)=>({_$litType$:r,strings:e,values:t}),c=se(1),B=se(2),Xe=se(3),x=Symbol.for("lit-noChange"),d=Symbol.for("lit-nothing"),ge=new WeakMap,$=w.createTreeWalker(w,129);function $e(r,e){if(!ie(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return pe!==void 0?pe.createHTML(e):e}var Ue=(r,e)=>{let t=r.length-1,i=[],s,a=e===2?"<svg>":e===3?"<math>":"",n=P;for(let l=0;l<t;l++){let o=r[l],p,u,h=-1,_=0;for(;_<o.length&&(n.lastIndex=_,u=n.exec(o),u!==null);)_=n.lastIndex,n===P?u[1]==="!--"?n=ue:u[1]!==void 0?n=fe:u[2]!==void 0?(ve.test(u[2])&&(s=RegExp("</"+u[2],"g")),n=v):u[3]!==void 0&&(n=v):n===v?u[0]===">"?(n=s??P,h=-1):u[1]===void 0?h=-2:(h=n.lastIndex-u[2].length,p=u[1],n=u[3]===void 0?v:u[3]==='"'?me:_e):n===me||n===_e?n=v:n===ue||n===fe?n=P:(n=v,s=void 0);let f=n===v&&r[l+1].startsWith("/>")?" ":"";a+=n===P?o+je:h>=0?(i.push(p),o.slice(0,h)+be+o.slice(h)+y+f):o+y+(h===-2?l:f)}return[$e(r,a+(r[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),i]},z=class r{constructor({strings:e,_$litType$:t},i){let s;this.parts=[];let a=0,n=0,l=e.length-1,o=this.parts,[p,u]=Ue(e,t);if(this.el=r.createElement(p,i),$.currentNode=this.el.content,t===2||t===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(s=$.nextNode())!==null&&o.length<l;){if(s.nodeType===1){if(s.hasAttributes())for(let h of s.getAttributeNames())if(h.endsWith(be)){let _=u[n++],f=s.getAttribute(h).split(y),U=/([.?@])?(.*)/.exec(_);o.push({type:1,index:a,name:U[2],strings:f,ctor:U[1]==="."?Z:U[1]==="?"?X:U[1]==="@"?ee:A}),s.removeAttribute(h)}else h.startsWith(y)&&(o.push({type:6,index:a}),s.removeAttribute(h));if(ve.test(s.tagName)){let h=s.textContent.split(y),_=h.length-1;if(_>0){s.textContent=q?q.emptyScript:"";for(let f=0;f<_;f++)s.append(h[f],N()),$.nextNode(),o.push({type:2,index:++a});s.append(h[_],N())}}}else if(s.nodeType===8)if(s.data===ye)o.push({type:2,index:a});else{let h=-1;for(;(h=s.data.indexOf(y,h+1))!==-1;)o.push({type:7,index:a}),h+=y.length-1}a++}}static createElement(e,t){let i=w.createElement("template");return i.innerHTML=e,i}};function k(r,e,t=r,i){if(e===x)return e;let s=i!==void 0?t._$Co?.[i]:t._$Cl,a=O(e)?void 0:e._$litDirective$;return s?.constructor!==a&&(s?._$AO?.(!1),a===void 0?s=void 0:(s=new a(r),s._$AT(r,t,i)),i!==void 0?(t._$Co??(t._$Co=[]))[i]=s:t._$Cl=s),s!==void 0&&(e=k(r,s._$AS(r,e.values),s,i)),e}var Q=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:i}=this._$AD,s=(e?.creationScope??w).importNode(t,!0);$.currentNode=s;let a=$.nextNode(),n=0,l=0,o=i[0];for(;o!==void 0;){if(n===o.index){let p;o.type===2?p=new R(a,a.nextSibling,this,e):o.type===1?p=new o.ctor(a,o.name,o.strings,this,e):o.type===6&&(p=new te(a,this,e)),this._$AV.push(p),o=i[++l]}n!==o?.index&&(a=$.nextNode(),n++)}return $.currentNode=w,s}p(e){let t=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}},R=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,s){this.type=2,this._$AH=d,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=k(this,e,t),O(e)?e===d||e==null||e===""?(this._$AH!==d&&this._$AR(),this._$AH=d):e!==this._$AH&&e!==x&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Te(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==d&&O(this._$AH)?this._$AA.nextSibling.data=e:this.T(w.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:i}=e,s=typeof i=="number"?this._$AC(e):(i.el===void 0&&(i.el=z.createElement($e(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(t);else{let a=new Q(s,this),n=a.u(this.options);a.p(t),this.T(n),this._$AH=a}}_$AC(e){let t=ge.get(e.strings);return t===void 0&&ge.set(e.strings,t=new z(e)),t}k(e){ie(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,i,s=0;for(let a of e)s===t.length?t.push(i=new r(this.O(N()),this.O(N()),this,this.options)):i=t[s],i._$AI(a),s++;s<t.length&&(this._$AR(i&&i._$AB.nextSibling,s),t.length=s)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let i=he(e).nextSibling;he(e).remove(),e=i}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},A=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,s,a){this.type=1,this._$AH=d,this._$AN=void 0,this.element=e,this.name=t,this._$AM=s,this.options=a,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=d}_$AI(e,t=this,i,s){let a=this.strings,n=!1;if(a===void 0)e=k(this,e,t,0),n=!O(e)||e!==this._$AH&&e!==x,n&&(this._$AH=e);else{let l=e,o,p;for(e=a[0],o=0;o<a.length-1;o++)p=k(this,l[i+o],t,o),p===x&&(p=this._$AH[o]),n||(n=!O(p)||p!==this._$AH[o]),p===d?e=d:e!==d&&(e+=(p??"")+a[o+1]),this._$AH[o]=p}n&&!s&&this.j(e)}j(e){e===d?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Z=class extends A{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===d?void 0:e}},X=class extends A{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==d)}},ee=class extends A{constructor(e,t,i,s,a){super(e,t,i,s,a),this.type=5}_$AI(e,t=this){if((e=k(this,e,t,0)??d)===x)return;let i=this._$AH,s=e===d&&i!==d||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,a=e!==d&&(i===d||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},te=class{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){k(this,e)}};var De=M.litHtmlPolyfillSupport;De?.(z,R),(M.litHtmlVersions??(M.litHtmlVersions=[])).push("3.3.2");var we=(r,e,t)=>{let i=t?.renderBefore??e,s=i._$litPart$;if(s===void 0){let a=t?.renderBefore??null;i._$litPart$=s=new R(e.insertBefore(N(),a),a,void 0,t??{})}return s._$AI(r),s};var I=globalThis,g=class extends m{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var t;let e=super.createRenderRoot();return(t=this.renderOptions).renderBefore??(t.renderBefore=e.firstChild),e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=we(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return x}};g._$litElement$=!0,g.finalized=!0,I.litElementHydrateSupport?.({LitElement:g});var Le=I.litElementPolyfillSupport;Le?.({LitElement:g});(I.litElementVersions??(I.litElementVersions=[])).push("4.2.2");var He="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&display=swap";function qe(){if(document.querySelector("link[data-bosch-dw-font]"))return;let r=document.createElement("link");r.rel="stylesheet",r.href=He,r.dataset.boschDwFont="1",document.head.appendChild(r)}var F={en:{ready:"Ready",off:"Off",running:"Washing",paused:"Paused",delayed:"Waiting to start",finished:"Finished",aborting:"Cancelling",error:"Needs attention",action_required:"Needs attention",offline:"Offline",inactive:"Off",min_left:"min left",h:"h",ends_at:"Ends at {t}",starts_at:"Starts at {t}",starts_in:"in {d}",can_open:"You can open it",start_now:"Start now",start_at:"Start at {t}",cancel:"Cancel start",stop:"Stop",program:"Program",delay:"Start",now:"now",door:"Door",door_open:"Open",door_closed:"Closed",salt:"Salt",rinse:"Rinse aid",low:"Low",ok:"OK",link_local:"Local",link_cloud:"Cloud",link_offline:"Offline",details:"Details",energy:"Energy",water:"Water",expected:"expected for this program",care:"Machine care",care_in:"in {n} washes",care_now:"due now",washes:"Washes",remote:"Remote start",allowed:"Allowed",not_allowed:"Enable it on the dishwasher",link:"Connection",why_door:"Close the door to start",why_remote:"Enable remote start on the dishwasher",why_program:"Pick a program",why_offline:"The dishwasher is offline",turbo:"Speed",silence:"Silence",extra_dry:"Extra dry",half_load:"Half load",child_lock:"Child lock",power:"Power",check:"Check",pick_device:"Open the editor and pick a Bosch dishwasher."},es:{ready:"Listo",off:"Apagado",running:"Lavando",paused:"En pausa",delayed:"Esperando para iniciar",finished:"Termin\xF3",aborting:"Cancelando",error:"Requiere atenci\xF3n",action_required:"Requiere atenci\xF3n",offline:"Sin conexi\xF3n",inactive:"Apagado",min_left:"min restantes",h:"h",ends_at:"Termina a las {t}",starts_at:"Empieza a las {t}",starts_in:"en {d}",can_open:"Ya se puede abrir",start_now:"Iniciar ahora",start_at:"Iniciar a las {t}",cancel:"Cancelar inicio",stop:"Detener",program:"Programa",delay:"Inicio",now:"ahora",door:"Puerta",door_open:"Abierta",door_closed:"Cerrada",salt:"Sal",rinse:"Abrillantador",low:"Baja",ok:"OK",link_local:"Local",link_cloud:"Nube",link_offline:"Sin conexi\xF3n",details:"Detalles",energy:"Energ\xEDa",water:"Agua",expected:"previsto para este programa",care:"Cuidado de la m\xE1quina",care_in:"en {n} lavados",care_now:"toca ahora",washes:"Lavados",remote:"Inicio remoto",allowed:"Permitido",not_allowed:"Act\xEDvalo en el lavavajillas",link:"Conexi\xF3n",why_door:"Cierra la puerta para iniciar",why_remote:"Activa el inicio remoto en el lavavajillas",why_program:"Elige un programa",why_offline:"El lavavajillas est\xE1 sin conexi\xF3n",turbo:"R\xE1pido",silence:"Silencio",extra_dry:"Extra seco",half_load:"Media carga",child_lock:"Bloqueo",power:"Encendido",check:"Revisar",pick_device:"Abre el editor y elige un lavavajillas Bosch."}},Be={en:{auto_2:"Auto",eco_50:"Eco 50\xB0",intensiv_70:"Intensive 70\xB0",intensiv_power:"Intensive Power",kurz_60:"Speed 60\xB0",quick_45:"Quick 45\xB0",super_60:"Super 60\xB0",glas_40:"Glass 40\xB0",mixed_load:"Mixed load",night_wash:"Night wash",pre_rinse:"Pre-rinse",machine_care:"Machine care"},es:{auto_2:"Auto",eco_50:"Eco 50\xB0",intensiv_70:"Intensivo 70\xB0",intensiv_power:"Intensivo Power",kurz_60:"R\xE1pido 60\xB0",quick_45:"R\xE1pido 45\xB0",super_60:"Super 60\xB0",glas_40:"Cristal 40\xB0",mixed_load:"Carga mixta",night_wash:"Nocturno",pre_rinse:"Prelavado",machine_care:"Cuidado de la m\xE1quina"}},xe={power:{domain:"switch",tk:"power"},child_lock:{domain:"switch",tk:"child_lock"},vario_speed:{domain:"switch",tk:"vario_speed_plus"},silence_on_demand:{domain:"switch",tk:"silence_on_demand"},extra_dry:{domain:"switch",tk:"extra_dry"},half_load:{domain:"switch",tk:"half_load"},active_program:{domain:"select",tk:"active_program"},selected_program:{domain:"select",tk:"selected_program"},door:{domain:"sensor",tk:"door_state"},operation_state:{domain:"sensor",tk:"operation_state"},progress:{domain:"sensor",tk:"program_progress"},finish_time:{domain:"sensor",tk:"remaining_program_time"},start_time:{domain:"sensor",tk:"start_in_relative"},salt:{domain:"binary_sensor",tk:"salt_nearly_empty"},rinse:{domain:"binary_sensor",tk:"rinse_aid_nearly_empty"},remote_start:{domain:"binary_sensor",tk:"remote_control_start_allowed"},connected:{domain:"binary_sensor",tk:"connected"},stop_program:{domain:"button",tk:"stop_program"},start_program:{domain:"button",tk:"start_program"},start_delay:{domain:"number",tk:"start_delay"},energy:{domain:"sensor",tk:"energy_forecast"},water:{domain:"sensor",tk:"water_forecast"},transport:{domain:"sensor",tk:"transport"},care_runs:{domain:"sensor",tk:"machine_care_remaining_runs"},washes:{domain:"sensor",tk:"programs_started"}},Ge=["aqua_stop","low_water_pressure","salt_lack","rinse_aid_lack","check_filter","drain_pump_blocked","draining_not_possible","waterheater_calcified","internal_error","machine_care_reminder","machine_care_filter_reminder","filter_cleaning_reminder"],Ae=[{key:"vario_speed",icon:"mdi:flash-outline",label:"turbo"},{key:"silence_on_demand",icon:"mdi:volume-off",label:"silence"},{key:"extra_dry",icon:"mdi:heat-wave",label:"extra_dry"},{key:"half_load",icon:"mdi:circle-half-full",label:"half_load"},{key:"child_lock",icon:"mdi:lock-outline",label:"child_lock"}],We=[{key:"status",label:{en:"Status chips",es:"Indicadores"}},{key:"forecast",label:{en:"Energy / water forecast",es:"Consumo previsto"}},{key:"delay",label:{en:"Delayed start",es:"Inicio diferido"}},{key:"details",label:{en:"Details",es:"Detalles"}},{key:"power",label:{en:"Power button",es:"Bot\xF3n de encendido"}},...Ae.map(r=>({key:r.key,label:{en:F.en[r.label],es:F.es[r.label]}}))],Fe=["child_lock"],Ke=["power","vario_speed","silence_on_demand","extra_dry","half_load","child_lock"];function re(r){return Array.isArray(r.hide)?new Set(r.hide):Array.isArray(r.controls)?new Set(Ke.filter(e=>!r.controls.includes(e))):new Set(Fe)}var W=88,G=2*Math.PI*W,ke=48,j=class extends g{constructor(){super(),this._open=!1,this._delayDraft=null,this._tick=0}setConfig(e){this.config={...e},this._hidden=re(this.config)}static getStubConfig(e){let t="";for(let i of Object.values(e?.entities??{}))if(i.platform==="bosch_dishwasher"&&i.device_id){t=i.device_id;break}return{type:"custom:bosch-dishwasher-card",device:t}}static getConfigElement(){return document.createElement("bosch-dishwasher-card-editor")}getCardSize(){return 5}getGridOptions(){return{columns:12,rows:"auto",min_columns:6,max_columns:12}}connectedCallback(){super.connectedCallback(),qe(),this._timer=setInterval(()=>{this._tick++},3e4)}disconnectedCallback(){super.disconnectedCallback(),clearInterval(this._timer)}_lang(){return(this.hass?.locale?.language??"en").split("-")[0]==="es"?"es":"en"}_t(e,t){let i=F[this._lang()][e]??F.en[e]??e;if(t)for(let[s,a]of Object.entries(t))i=i.replace(`{${s}}`,a);return i}_shown(e){return!this._hidden?.has(e)}_entityId(e){let t=xe[e];if(!(!t||!this.config?.device||!this.hass?.entities)){for(let i of Object.values(this.hass.entities))if(i.device_id===this.config.device&&i.entity_id?.startsWith(`${t.domain}.`)&&i.translation_key===t.tk)return i.entity_id}}_st(e){let t=this._entityId(e);return t?this.hass.states[t]:void 0}_s(e){return this._st(e)?.state??"unavailable"}_has(e){let t=this._s(e);return t!=="unavailable"&&t!=="unknown"}_call(e,t,i={}){let s=this._entityId(e);s&&this.hass.callService(s.split(".")[0],t,{entity_id:s,...i})}_problems(){return this.config?.device?Object.values(this.hass?.entities??{}).filter(e=>e.device_id===this.config.device&&e.platform==="bosch_dishwasher"&&e.entity_id?.startsWith("binary_sensor.")&&Ge.includes(e.translation_key)):[]}_watched(){return[...Object.keys(xe).map(e=>this._entityId(e)),...this._problems().map(e=>e.entity_id)].filter(Boolean)}shouldUpdate(e){if(e.has("config")||e.has("_open")||e.has("_delayDraft")||e.has("_tick"))return!0;if(!e.has("hass"))return!1;let t=e.get("hass");return t?this._watched().some(i=>t.states[i]!==this.hass.states[i]):!0}_program(e){if(!e||e==="unavailable"||e==="unknown")return null;let t=e.replace(/^.*_program_/,"");return Be[this._lang()][t]??t.replace(/_/g," ").replace(/^\w/,i=>i.toUpperCase())}_clock(e){let t=this.hass?.locale?.language||void 0;return e.toLocaleTimeString(t,{hour:"2-digit",minute:"2-digit"})}_ts(e){let t=this._s(e);if(!/^\d{4}-\d{2}-\d{2}T/.test(t))return null;let i=new Date(t);return Number.isNaN(i.getTime())?null:i}_duration(e){if(e<60)return`${e} min`;let t=Math.floor(e/60),i=e%60;return i?`${t} ${this._t("h")} ${i} min`:`${t} ${this._t("h")}`}_phase(){if(this._s("connected")==="off"||this._s("transport")==="offline")return"offline";let e=this._s("operation_state").toLowerCase();return e==="run"?"running":e==="pause"?"paused":e==="delayed_start"?"delayed":e==="finished"?"finished":e==="error"||e==="action_required"||e==="aborting"?"error":e==="inactive"||this._s("power")==="off"?"off":"idle"}_startBlocker(){return this._phase()==="offline"?this._t("why_offline"):this._s("door").toLowerCase()==="open"?this._t("why_door"):this._s("remote_start")==="off"?this._t("why_remote"):this._program(this._s("selected_program"))?null:this._t("why_program")}_renderDial(e,t,i){let s=G*(1-t/100),a=[];for(let l=0;l<ke;l++){let o=l/ke*2*Math.PI-Math.PI/2,p=97,u=l%4===0?91.5:94;a.push(B`<line class="tick" x1=${100+p*Math.cos(o)} y1=${100+p*Math.sin(o)}
+        x2=${100+u*Math.cos(o)} y2=${100+u*Math.sin(o)}></line>`)}let n=[-66,-56,-46,46,56,66];return c`
+      <div class="dial ${e}" role="img" aria-label=${i.big+" "+(i.small??"")}>
+        <div class="bezel"></div>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="bdw-water" cx="50%" cy="38%" r="70%">
+              <stop offset="0%" class="w0"></stop>
+              <stop offset="100%" class="w1"></stop>
+            </radialGradient>
+            <linearGradient id="bdw-arm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e9eef1"></stop>
+              <stop offset="55%" stop-color="#9aa6ae"></stop>
+              <stop offset="100%" stop-color="#6c7881"></stop>
+            </linearGradient>
+            <linearGradient id="bdw-glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"></stop>
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="glass" cx="100" cy="100" r="80" fill="url(#bdw-water)"></circle>
+          <g class="arm-wrap">
+            <g class="arm">
+              <g class="jets">
+                ${n.map((l,o)=>B`
+                  <line class="jet j${o%3}" x1=${100+l} y1="96" x2=${100+l+(l>0?-6:6)} y2="78"></line>
+                  <line class="jet j${(o+1)%3}" x1=${100+l} y1="104" x2=${100+l+(l>0?6:-6)} y2="122"></line>`)}
+              </g>
+              <rect x="27" y="95.5" width="146" height="9" rx="4.5" fill="url(#bdw-arm)"></rect>
+              ${n.map(l=>B`<circle class="nozzle" cx=${100+l} cy="100" r="1.6"></circle>`)}
+              <circle cx="100" cy="100" r="11" fill="url(#bdw-arm)"></circle>
+              <circle cx="100" cy="100" r="4" class="hub"></circle>
+            </g>
+          </g>
+          <g class="steam">
+            <path class="s0" d="M86 128 q-6 -10 0 -20 q6 -10 0 -20"></path>
+            <path class="s1" d="M100 132 q-6 -10 0 -20 q6 -10 0 -20"></path>
+            <path class="s2" d="M114 128 q-6 -10 0 -20 q6 -10 0 -20"></path>
+          </g>
+          <circle class="veil" cx="100" cy="100" r="80"></circle>
+          <circle class="lens" cx="100" cy="100" r="44"></circle>
+          <circle cx="100" cy="100" r="80" fill="url(#bdw-glass)"></circle>
+          ${a}
+          <circle class="track" cx="100" cy="100" r=${W}></circle>
+          <circle class="ring" cx="100" cy="100" r=${W}
+                  stroke-dasharray=${G} stroke-dashoffset=${s}
+                  transform="rotate(-90 100 100)"></circle>
+          <circle class="shimmer" cx="100" cy="100" r=${W}
+                  stroke-dasharray="10 ${G}" transform="rotate(-90 100 100)"></circle>
+        </svg>
+        <div class="readout">
+          <span class="big">${i.big}</span>
+          ${i.unit?c`<span class="unit">${i.unit}</span>`:d}
+          ${i.small?c`<span class="small">${i.small}</span>`:d}
+        </div>
+      </div>`}_centre(e){let t=Date.now();if(e==="running"||e==="paused"){let i=this._ts("finish_time"),s=i?Math.max(0,Math.round((i-t)/6e4)):null;return{big:s!==null?s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:`${s}`:"\u2026",unit:s!==null?s>=60?this._t("h"):"min":null,small:null,ends:i?this._t("ends_at",{t:this._clock(i)}):null}}if(e==="delayed"){let i=this._ts("start_time");return{big:i?this._clock(i):"\u2026",unit:null,small:i?this._t("starts_in",{d:this._duration(Math.max(0,Math.round((i-t)/6e4)))}):null}}return e==="finished"?{big:"\u2713",unit:null,small:this._t("can_open")}:{big:this._t(e==="idle"?"ready":e),unit:null,small:null,word:!0}}_ringProgress(e){if(e==="running"||e==="paused"){let t=parseInt(this._s("progress"),10);return Number.isNaN(t)?0:Math.min(100,Math.max(0,t))}if(e==="finished")return 100;if(e==="delayed"){let t=this._ts("start_time");if(!t)return 0;let i=Math.max(0,(t-Date.now())/6e4);return Math.min(100,i/720*100)}return 0}_chip(e,t,i,s=!1){return c`<span class="chip ${s?"warn":""}" title=${`${t}: ${i}`}>
+      <ha-icon .icon=${e}></ha-icon><span class="chip-label">${t}</span><span class="chip-value">${i}</span>
+    </span>`}_renderStatus(){if(!this._shown("status"))return d;let e=[],t=this._s("door").toLowerCase();if(this._has("door")&&e.push(this._chip(t==="open"?"mdi:door-open":"mdi:door-closed",this._t("door"),t==="open"?this._t("door_open"):this._t("door_closed"),t==="open")),this._has("salt")){let s=this._s("salt")==="on";e.push(this._chip("mdi:shaker-outline",this._t("salt"),s?this._t("low"):this._t("ok"),s))}if(this._has("rinse")){let s=this._s("rinse")==="on";e.push(this._chip("mdi:water-opacity",this._t("rinse"),s?this._t("low"):this._t("ok"),s))}let i=this._s("transport");(i==="local"||i==="cloud"||i==="offline")&&e.push(this._chip(i==="local"?"mdi:home-variant-outline":i==="cloud"?"mdi:cloud-outline":"mdi:cloud-off-outline",this._t("link"),this._t(`link_${i}`),i==="offline"));for(let s of this._problems()){let a=this.hass.states[s.entity_id];if(a?.state!=="on")continue;let n=(a.attributes.friendly_name??"").replace(/^.*?(Lavaplatos|Lavavajillas|Dishwasher)\s*/i,"");e.push(c`<span class="chip warn" title=${n}><ha-icon icon="mdi:alert-outline"></ha-icon><span class="chip-value">${n||this._t("check")}</span></span>`)}return c`<div class="chips">${e}</div>`}_renderForecast(){if(!this._shown("forecast"))return d;let e=[["energy","mdi:lightning-bolt-outline"],["water","mdi:water-outline"]].filter(([t])=>/^\d+(\.\d+)?$/.test(this._s(t))).map(([t,i])=>{let s=Math.round(Number(this._s(t)));return c`<div class="meter" title=${`${this._t(t)} ${s}% \u2014 ${this._t("expected")}`}>
+          <ha-icon .icon=${i}></ha-icon>
+          <span class="meter-track"><span class="meter-fill" style=${`width:${Math.min(100,s)}%`}></span></span>
+          <span class="meter-value">${s}%</span>
+        </div>`});return e.length?c`<div class="meters">${e}</div>`:d}_renderStart(e){if(!this._entityId("start_program"))return d;if(e==="delayed")return c`<button class="primary ghost" @click=${()=>this._call("stop_program","press")}>
+        <ha-icon icon="mdi:close"></ha-icon>${this._t("cancel")}</button>`;let t=parseInt(this._s("start_delay"),10)||0,i=this._delayDraft??t,s=i>0?this._clock(new Date(Date.now()+i*6e4)):null,a=this._startBlocker(),n=this._shown("delay")&&this._entityId("start_delay");return c`
+      ${n?c`
+        <div class="delay">
           <span class="delay-label">${this._t("delay")}</span>
-          ${qe.map(c=>a`
-            <button class="chip ${s===c*60?"active":""}" @click=${()=>this._setDelay(c*60)}>
-              ${c===0?this._t("delay_now"):`+${c} h`}
-            </button>`)}
-        </div>`:""}
-      <div class="start-row">
-        <button class="ctrl-btn start wide" ?disabled=${!!i}
-                @click=${()=>this._call("start_program","press")}>
-          ${o?a`${this._t("start_at")} ${o}`:this._t("start")}
-        </button>
-      </div>
-      ${i?a`<div class="hint">${i}</div>`:""}
-    `}_renderControl(e,t){switch(e.key){case"power":{let s=this._state("power")==="on";return a`
-          <button class="ctrl-btn ${s?"active":""}" @click=${()=>this._call("power","toggle")}>
-            ${e.icon} ${s?this._t("on"):this._t("off")}
-          </button>`}case"selected_program":{let s=this._state("selected_program"),i=this._attr("selected_program","options")??[];return a`
-          <select class="ctrl-select"
-                  .value=${s}
-                  @change=${o=>this._call("selected_program","select_option",{option:o.target.value})}>
-            ${i.length===0?a`<option disabled>—</option>`:i.map(o=>a`<option value="${o}" ?selected=${o===s}>${Ce(o)}</option>`)}
-          </select>`}case"stop_program":return a`
-          <button class="ctrl-btn danger" ?disabled=${!t}
-                  @click=${()=>this._call("stop_program","press")}>
-            ${this._t("stop")}
-          </button>`;case"vario_speed":{let s=this._state("vario_speed")==="on";return a`
-          <button class="ctrl-btn ${s?"active":""}" @click=${()=>this._call("vario_speed","toggle")}>
-            ${e.icon} ${this._t(e.labelKey)}
-          </button>`}case"silence_on_demand":{let s=this._state("silence_on_demand");return a`
-          <button class="ctrl-btn ${s==="on"?"active":""}" ?disabled=${!(s!=="unavailable")}
-                  @click=${()=>this._call("silence_on_demand","toggle")}>
-            ${e.icon} ${this._t(e.labelKey)}
-          </button>`}case"extra_dry":{let s=this._state("extra_dry")==="on";return a`
-          <button class="ctrl-btn ${s?"active":""}" @click=${()=>this._call("extra_dry","toggle")}>
-            ${e.icon} ${this._t(e.labelKey)}
-          </button>`}case"half_load":{let s=this._state("half_load")==="on";return a`
-          <button class="ctrl-btn ${s?"active":""}" @click=${()=>this._call("half_load","toggle")}>
-            ${e.icon} ${this._t(e.labelKey)}
-          </button>`}case"child_lock":{let s=this._state("child_lock")==="on";return a`
-          <button class="ctrl-btn ${s?"active":""}" @click=${()=>this._call("child_lock","toggle")}>
-            ${e.icon} ${this._t(e.labelKey)}
-          </button>`}default:return a``}}render(){if(!this.hass||!this.config)return a``;if(!this.config.device)return a`
-        <ha-card>
-          <div class="empty-state">
-            <div class="empty-icon">🫧</div>
-            <div class="empty-title">Bosch Dishwasher</div>
-            <div class="empty-hint">${this._t("select_device_hint")}</div>
-          </div>
-        </ha-card>
-      `;let e=this.hass.devices?.[this.config.device]?.name_by_user??this.hass.devices?.[this.config.device]?.name??"Bosch Dishwasher",t=this.config.name??e,s=this._isRunning(),i=this._badge(),o=i.cls==="badge-delayed",n=s?"running":i.cls==="badge-finished"?"finished":i.cls==="badge-aborted"?"aborted":"idle",c=this._progress(),l=this._finishTime(),h=o?this._startTime():null,p=this._state("active_program"),d=this._state("selected_program"),g=p&&p!=="unavailable"&&p!=="unknown"?p:d,f=!g||g==="unavailable"||g==="unknown"?this._t("stopped"):Ce(g),v=oe.filter(u=>(this.config.sensors??z).includes(u.key)),B=Oe.filter(u=>(this.config.controls??j).includes(u.key)),ne=["power","selected_program","stop_program"],Ke=B.some(u=>u.key==="start_program"),ae=B.filter(u=>ne.includes(u.key)),le=B.filter(u=>!ne.includes(u.key)&&u.key!=="start_program");return a`
+          <input type="range" min="0" max="720" step="30" .value=${String(i)}
+                 aria-label=${this._t("delay")}
+                 style=${`--fill:${i/720*100}%`}
+                 @input=${l=>{this._delayDraft=Number(l.target.value)}}
+                 @change=${l=>{this._call("start_delay","set_value",{value:Number(l.target.value)}),this._delayDraft=null}}>
+          <span class="delay-value">${i>0?this._duration(i):this._t("now")}</span>
+        </div>`:d}
+      <button class="primary" ?disabled=${!!a} @click=${()=>this._call("start_program","press")}>
+        <ha-icon icon="mdi:play"></ha-icon>${s?this._t("start_at",{t:s}):this._t("start_now")}
+      </button>
+      ${a?c`<p class="hint">${a}</p>`:d}`}_renderOptions(e){let t=Ae.filter(i=>this._shown(i.key)&&this._entityId(i.key));return t.length?c`<div class="toggles">
+      ${t.map(i=>{let s=this._s(i.key),a=s==="on";return c`<button class="toggle ${a?"on":""}" ?disabled=${!(s!=="unavailable")} aria-pressed=${a}
+                     @click=${()=>this._call(i.key,"toggle")}>
+          <ha-icon .icon=${i.icon}></ha-icon><span>${this._t(i.label)}</span></button>`})}
+    </div>`:d}_renderDetails(){if(!this._shown("details"))return d;let e=[];for(let[s,a]of[["energy","mdi:lightning-bolt-outline"],["water","mdi:water-outline"]])/^\d/.test(this._s(s))&&e.push([a,this._t(s),`${Math.round(Number(this._s(s)))}%`,this._t("expected")]);let t=parseInt(this._s("care_runs"),10);Number.isNaN(t)||e.push(["mdi:wrench-clock",this._t("care"),t<=0?this._t("care_now"):this._t("care_in",{n:t}),null,t<=0]);let i=parseInt(this._s("washes"),10);if(Number.isNaN(i)||e.push(["mdi:counter",this._t("washes"),String(i)]),this._has("remote_start")){let s=this._s("remote_start")==="on";e.push(["mdi:remote",this._t("remote"),s?this._t("allowed"):this._t("not_allowed"),null,!s])}return e.length?c`
+      <button class="details-toggle" aria-expanded=${this._open} @click=${()=>{this._open=!this._open}}>
+        ${this._t("details")}<ha-icon icon="mdi:chevron-down" class=${this._open?"flip":""}></ha-icon>
+      </button>
+      <div class="details ${this._open?"open":""}" ?inert=${!this._open}>
+        <div class="details-inner">
+          ${e.map(([s,a,n,l,o])=>c`
+            <div class="detail ${o?"warn":""}">
+              <ha-icon .icon=${s}></ha-icon>
+              <span class="detail-label">${a}${l?c`<small>${l}</small>`:d}</span>
+              <span class="detail-value">${n}</span>
+            </div>`)}
+        </div>
+      </div>`:d}render(){if(!this.hass||!this.config)return d;if(!this.config.device)return c`<ha-card><div class="empty"><ha-icon icon="mdi:dishwasher"></ha-icon><p>${this._t("pick_device")}</p></div></ha-card>`;let e=this.hass.devices?.[this.config.device],t=this.config.name??e?.name_by_user??e?.name??"Dishwasher",i=this._phase(),s=this._ringProgress(i),a=this._centre(i),n=this._s("active_program"),l=this._s("selected_program"),o=this._program(n)?n:l,p=this._program(o),u=i==="running"||i==="paused",h=this._st("selected_program")?.attributes?.options??[],_=this._s("power")==="on";return c`
       <ha-card>
-        <div class="card-content">
-          <div class="header">
-            <div class="dw-illustration">${this._renderDishwasher(n)}</div>
-            <div class="header-info">
-              <div class="header-top">
-                <span class="card-name">${t}</span>
-                <span class="badge ${i.cls}">${i.text}</span>
-              </div>
-              <div class="program-line">
-                ${f}${l?a` · ${l}`:""}${h?a` · ${this._t("starts_at")} ${h}`:""}
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:${c}%"></div>
-              </div>
-              <div class="progress-label">${c}%</div>
+        <div class="wrap phase-${i}">
+          <header>
+            <div class="titles">
+              <h2>${t}</h2>
+              <p class="state">${["running","paused","delayed","finished","error","offline"].includes(i)?c`<span>${this._t(i)}</span>`:d}${p&&i!=="off"?c`<span class="prog">${p}</span>`:d}</p>
+            </div>
+            ${this._shown("power")&&this._entityId("power")?c`
+              <button class="power ${_?"on":""}" aria-pressed=${_} title=${this._t("power")}
+                      @click=${()=>this._call("power","toggle")}><ha-icon icon="mdi:power"></ha-icon></button>`:d}
+          </header>
+
+          <div class="main">
+            ${this._renderDial(i,s,a)}
+            <div class="side">
+              ${u?c`
+                <div class="running-info">
+                  ${a.ends?c`<p class="ends">${a.ends}</p>`:d}
+                  <button class="primary ghost danger" @click=${()=>this._call("stop_program","press")}>
+                    <ha-icon icon="mdi:stop"></ha-icon>${this._t("stop")}</button>
+                </div>`:c`
+                <label class="field">
+                  <span>${this._t("program")}</span>
+                  <select ?disabled=${i==="delayed"||!h.length}
+                          @change=${f=>this._call("selected_program","select_option",{option:f.target.value})}>
+                    ${h.map(f=>c`<option value=${f} ?selected=${f===l}>${this._program(f)}</option>`)}
+                  </select>
+                </label>
+                ${i!=="delayed"?this._renderForecast():d}
+                ${this._renderStart(i)}`}
+              ${this._renderOptions(i)}
             </div>
           </div>
 
-          ${v.length>0?a`
-            <div class="sensors">
-              ${v.map(u=>this._renderSensor(u))}
-            </div>
-          `:""}
-
-          ${B.length>0?a`
-            <div class="controls">
-              <div class="controls-label">${this._t("controls")}</div>
-              ${ae.length>0?a`
-                <div class="controls-row">
-                  ${ae.map(u=>this._renderControl(u,s))}
-                </div>
-              `:""}
-              ${Ke?this._renderStartRow(s,o):""}
-              ${le.length>0?a`
-                <div class="controls-grid">
-                  ${le.map(u=>this._renderControl(u,s))}
-                </div>
-              `:""}
-            </div>
-          `:""}
+          ${this._renderStatus()}
+          ${this._renderDetails()}
         </div>
-      </ha-card>
-    `}};N(M,"properties",{hass:{attribute:!1},config:{attribute:!1}}),N(M,"styles",V`
+      </ha-card>`}};S(j,"properties",{hass:{attribute:!1},config:{attribute:!1},_open:{state:!0},_delayDraft:{state:!0},_tick:{state:!0}}),S(j,"styles",H`
+    :host {
+      --bd-bg: #16212b;
+      --bd-raised: #1c2a36;
+      --bd-line: #2a3d4b;
+      --bd-text: #e6eef2;
+      --bd-muted: #8ba1ad;
+      --bd-water: #57c7ec;
+      --bd-water-deep: #1f6fb8;
+      --bd-wait: #f0b24a;
+      --bd-done: #6fe0b4;
+      --bd-alert: #ff7a6e;
+      --bd-ring: var(--bd-line);
+      --bd-display: 'Saira', 'Roboto', system-ui, sans-serif;
+    }
     ha-card {
-      background: #0d1117; color: #e6edf3; border-radius: 12px;
-      overflow: hidden; content-visibility: auto; contain-intrinsic-size: 0 260px;
+      background: var(--bd-bg); color: var(--bd-text); border-radius: 22px; overflow: hidden;
+      border: 1px solid #ffffff0d;
+      font-family: var(--paper-font-body1_-_font-family, 'Roboto', system-ui, sans-serif);
     }
-    .card-content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .header { display: flex; align-items: flex-start; gap: 12px; }
-    .dw-illustration {
-      flex-shrink: 0; width: 72px; height: 100px;
-      display: flex; align-items: center; justify-content: center;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+    .wrap { container-type: inline-size; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .wrap.phase-running, .wrap.phase-paused { --bd-ring: var(--bd-water); }
+    .wrap.phase-delayed  { --bd-ring: var(--bd-wait); }
+    .wrap.phase-finished { --bd-ring: var(--bd-done); }
+    .wrap.phase-error    { --bd-ring: var(--bd-alert); }
+
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    h2 { margin: 0; font: 500 20px/1.2 var(--bd-display); letter-spacing: .2px; }
+    .state { margin: 2px 0 0; color: var(--bd-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 10px; }
+    .phase-running .state, .phase-paused .state { color: var(--bd-water); }
+    .phase-delayed .state { color: var(--bd-wait); }
+    .phase-finished .state { color: var(--bd-done); }
+    .phase-error .state, .phase-offline .state { color: var(--bd-alert); }
+    .state .prog { color: var(--bd-muted); }
+    .power {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bd-line); background: transparent;
+      color: var(--bd-muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      transition: color .2s, border-color .2s, box-shadow .2s;
     }
-    .header-info { flex: 1; min-width: 0; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
-    .card-name { font-weight: 700; font-size: 15px; }
-    .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; letter-spacing: .5px; }
-    .badge-running  { background: #00b4d8; color: #000; animation: blink-badge 1s step-end infinite; }
-    .badge-finished { background: #34d39920; color: #34d399; border: 1px solid #34d39940; }
-    .badge-aborted  { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; }
-    .badge-delayed  { background: #78350f20; color: #f59e0b; border: 1px solid #f59e0b40; }
-    .badge-idle     { background: #21262d; color: #8b949e; }
-    .program-line { color: #8b949e; font-size: 12px; margin-bottom: 5px; }
-    .progress-bar { background: #21262d; height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg,#00b4d8,#0077b6); border-radius: 2px; transition: width .5s ease; }
-    .progress-label { font-size: 11px; color: #8b949e; }
-    .bosch-dw { display: block; transition: opacity .3s; }
-    .bosch-dw.idle { opacity: 0.55; }
-    .bosch-dw .led { transition: fill .3s; }
-    .bosch-dw .led-glow { transition: fill .3s, opacity .3s; opacity: 0; filter: blur(1.5px); }
-    .bosch-dw.idle .led { fill: #444c56; }
-    .bosch-dw.running .led, .bosch-dw.running .led-glow { fill: #00b4d8; }
-    .bosch-dw.finished .led, .bosch-dw.finished .led-glow { fill: #34d399; }
-    .bosch-dw.aborted .led, .bosch-dw.aborted .led-glow { fill: #ef4444; }
-    .bosch-dw.running .led-glow, .bosch-dw.finished .led-glow, .bosch-dw.aborted .led-glow { opacity: 0.8; }
-    .bosch-dw.running .led { animation: led-pulse 1.5s ease-in-out infinite; }
-    .bosch-dw .display-text { transition: fill .3s; }
-    .bosch-dw.idle .display-text { fill: #30363d; }
-    .bosch-dw.finished .display-text { fill: #34d399; }
-    .bosch-dw.aborted .display-text { fill: #ef4444; }
-    .bosch-dw.running .display-text { animation: blink-text 1s step-end infinite; }
-    .water-drops .drop { opacity: 0; }
-    .bosch-dw.running .water-drops .drop { animation: drop-fall 2.2s linear infinite; }
-    .bosch-dw.running .water-drops .d1 { animation-delay: 0s; }
-    .bosch-dw.running .water-drops .d2 { animation-delay: 0.35s; }
-    .bosch-dw.running .water-drops .d3 { animation-delay: 0.7s; }
-    .bosch-dw.running .water-drops .d4 { animation-delay: 1.05s; }
-    .bosch-dw.running .water-drops .d5 { animation-delay: 1.4s; }
-    .bosch-dw.running .water-drops .d6 { animation-delay: 1.75s; }
-    @keyframes drop-fall { 0% { transform: translateY(-4px); opacity: 0; } 12% { opacity: 0.85; } 88% { opacity: 0.85; } 100% { transform: translateY(70px); opacity: 0; } }
-    @keyframes led-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes blink-text { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-    @keyframes blink-badge { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-    .sensors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .sensor { background: #161b22; border-radius: 6px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; border: 1px solid #21262d; }
-    .sensor.warn { border-color: #f59e0b; background: #f59e0b15; }
-    .sensor-icon { font-size: 14px; }
-    .sensor-label { color: #8b949e; font-size: 11px; flex: 1; }
-    .sensor-value { font-size: 11px; color: #e6edf3; }
-    .sensor.warn .sensor-value { color: #f59e0b; }
-    .controls { border-top: 1px solid #21262d; padding-top: 10px; }
-    .controls-label { color: #444c56; font-size: 10px; letter-spacing: 1px; margin-bottom: 6px; }
-    .controls-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .controls-row:last-child { margin-bottom: 0; }
-    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .ctrl-btn {
-      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
-      color: #8b949e; font-size: 11px; padding: 6px 10px; cursor: pointer;
-      flex: 1; transition: border-color .15s, color .15s, background .15s;
+    .power.on { color: var(--bd-water); border-color: color-mix(in srgb, var(--bd-water) 55%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--bd-water) 12%, transparent); }
+
+    .main { display: grid; grid-template-columns: 1fr; gap: 18px; justify-items: center; }
+    @container (min-width: 540px) {
+      .main { grid-template-columns: 228px 1fr; justify-items: stretch; align-items: center; gap: 26px; }
     }
-    .ctrl-btn:hover:not(:disabled) { border-color: #00b4d8; color: #00b4d8; }
-    .ctrl-btn.active { background: #00b4d820; border-color: #00b4d850; color: #00b4d8; }
-    .ctrl-btn.danger { color: #ef4444; border-color: #ef444440; }
-    .ctrl-btn.danger:hover:not(:disabled) { background: #ef444420; border-color: #ef4444; }
-    .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    .ctrl-btn.wide { width: 100%; padding: 8px 10px; font-weight: 700; letter-spacing: .5px; }
-    .ctrl-btn.start { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
-    .ctrl-btn.start:hover:not(:disabled) { background: #00b4d835; }
-    .start-row { display: flex; margin-bottom: 6px; }
-    .delay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
-    .delay-label { color: #8b949e; font-size: 11px; margin-right: 2px; }
-    .chip {
-      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
-      color: #8b949e; font-size: 11px; padding: 3px 9px; cursor: pointer;
+    .side { width: 100%; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    /* ── dial ─────────────────────────────────────────── */
+    .dial { position: relative; width: 228px; aspect-ratio: 1; }
+    .bezel {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 210deg, #7f8b94, #e9eef1 12%, #8c99a2 24%, #d5dde2 38%, #6f7b84 52%,
+                                 #eef2f4 64%, #85929b 78%, #cbd4da 90%, #7f8b94);
+      -webkit-mask: radial-gradient(closest-side, transparent 96%, #000 96.5%, #000 99.5%, transparent 100%);
+              mask: radial-gradient(closest-side, transparent 96%, #000 96.5%, #000 99.5%, transparent 100%);
+      opacity: .75;
     }
-    .chip:hover { border-color: #00b4d8; color: #00b4d8; }
-    .chip.active { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
-    .hint { color: #f59e0b; font-size: 11px; margin: -2px 0 6px; }
-    .sensor-label small { color: #444c56; font-size: 9px; }
-    .sensor.wide-tile { grid-column: 1 / -1; }
-    .ctrl-select {
-      flex: 2; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
-      color: #00b4d8; font-size: 11px; padding: 6px 8px; cursor: pointer; outline: none;
+    .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .w0 { stop-color: #20313e; } .w1 { stop-color: #0f1820; }
+    .running .w0, .paused .w0 { stop-color: #2c86c4; } .running .w1, .paused .w1 { stop-color: #0b2a45; }
+    .finished .w0 { stop-color: #2a6b5b; } .finished .w1 { stop-color: #0d2720; }
+    .delayed .w0 { stop-color: #3b3424; } .delayed .w1 { stop-color: #17140d; }
+    .error .w0 { stop-color: #4a2723; } .error .w1 { stop-color: #1c0f0d; }
+    .glass { transition: opacity .6s; }
+    .veil { fill: #0b1218; opacity: .38; transition: opacity .6s; }
+    .running .veil, .paused .veil { opacity: .05; }
+    .off .veil, .offline .veil { opacity: .6; }
+    .tick { stroke: #ffffff24; stroke-width: 1; }
+    .lens { fill: #0c151c; fill-opacity: .93; stroke: #ffffff14; stroke-width: 1; }
+    .finished .lens { fill-opacity: .7; }
+    .track { fill: none; stroke: #ffffff12; stroke-width: 5; }
+    .ring {
+      fill: none; stroke: var(--bd-ring); stroke-width: 5; stroke-linecap: round;
+      transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1), stroke .4s;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--bd-ring) 55%, transparent));
     }
-    .ctrl-select:focus { border-color: #00b4d8; }
-    .empty-state {
-      padding: 28px 20px; display: flex; flex-direction: column;
-      align-items: center; gap: 8px; text-align: center;
+    .shimmer { fill: none; stroke: #ffffff; stroke-width: 5; stroke-linecap: round; opacity: 0; }
+    .running .shimmer { opacity: .55; animation: shimmer 4.5s linear infinite; }
+    @keyframes shimmer { from { stroke-dashoffset: 0; } to { stroke-dashoffset: ${-G}; } }
+
+    .arm-wrap { transform-origin: 100px 100px; transform: rotate(-18deg); }
+    .arm { transform-origin: 100px 100px; }
+    .running .arm { animation: spin 2.8s linear infinite; }
+    .paused .arm { animation: spin 2.8s linear infinite; animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .nozzle { fill: #22313b; }
+    .hub { fill: #30414d; }
+    .jet { stroke: #bfe9f8; stroke-width: 1.4; stroke-linecap: round; opacity: 0; }
+    .running .jet { animation: jet 0.9s ease-out infinite; }
+    .running .jet.j1 { animation-delay: .3s; } .running .jet.j2 { animation-delay: .6s; }
+    @keyframes jet { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+    .off .arm, .offline .arm { opacity: .55; }
+
+    .steam path { fill: none; stroke: #e6fff5; stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
+    .finished .steam path { animation: steam 3.2s ease-in-out infinite; }
+    .finished .steam .s1 { animation-delay: 1s; } .finished .steam .s2 { animation-delay: 2s; }
+    @keyframes steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .55; }
+                       100% { opacity: 0; transform: translateY(-18px); } }
+    .finished .arm { opacity: .35; }
+
+    .readout {
+      position: absolute; inset: 29%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: none; text-shadow: 0 1px 12px #000a;
     }
-    .empty-icon { font-size: 38px; }
-    .empty-title { font-weight: 700; font-size: 15px; color: #e6edf3; }
-    .empty-hint { font-size: 12px; color: #8b949e; max-width: 260px; }
-  `);var H=class extends b{setConfig(e){this._config={sensors:z,controls:j,...e}}_valueChanged(e){if(!this._config)return;let t=e.target,s=t.configValue;if(!s)return;let i=e.detail?.value??t.value,o={...this._config,[s]:i};s==="name"&&!i&&delete o.name,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:o}}))}_toggleItem(e,t){let s=[...this._config[e]??[]],i=s.indexOf(t);i>=0?s.splice(i,1):s.push(t);let o={...this._config,[e]:s};this._config=o,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:o}}))}_lang(){let e=(this.hass?.locale?.language??"en").split("-")[0];return C[e]??C.en}_t(e){return this._lang()[e]??C.en[e]??e}_sensorLabel(e){return this._t(e.labelKey)??e.key}_controlLabel(e){return e.key==="selected_program"?"Programa / Program":`${e.icon} ${this._t(e.labelKey)}`.trim()}render(){if(!this.hass||!this._config)return a``;let e=this._config.sensors??z,t=this._config.controls??j,s=new Set;for(let o of Object.values(this.hass.entities??{}))o.platform==="bosch_dishwasher"&&o.device_id&&s.add(o.device_id);let i=o=>s.has(o.id);return a`
+    .big { font: 300 44px/1 var(--bd-display); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .unit { font: 400 13px/1.2 var(--bd-display); color: var(--bd-muted); margin-top: 2px; }
+    .small { font-size: 11px; color: var(--bd-muted); margin-top: 5px; max-width: 86px; line-height: 1.25; }
+    .idle .big, .off .big, .offline .big, .error .big { font-size: 17px; font-weight: 400; letter-spacing: .2px; }
+    .delayed .big { font-size: 26px; font-weight: 400; color: var(--bd-wait); }
+    .finished .big { color: var(--bd-done); font-size: 40px; }
+
+    /* ── side ─────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--bd-muted); }
+    select {
+      appearance: none; -webkit-appearance: none; width: 100%;
+      background: var(--bd-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238ba1ad' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+      color: var(--bd-text); border: 1px solid var(--bd-line); border-radius: 12px;
+      padding: 11px 38px 11px 14px; font: 500 15px/1.2 var(--bd-display); cursor: pointer;
+    }
+    select:disabled { opacity: .5; cursor: default; }
+    .meters { display: flex; gap: 14px; }
+    .meter { flex: 1; display: flex; align-items: center; gap: 7px; color: var(--bd-muted); font-size: 12px; }
+    .meter ha-icon { --mdc-icon-size: 16px; }
+    .meter-track { flex: 1; height: 4px; border-radius: 2px; background: #ffffff12; overflow: hidden; }
+    .meter-fill { display: block; height: 100%; background: var(--bd-muted); border-radius: 2px; }
+    .meter-value { font-variant-numeric: tabular-nums; color: var(--bd-text); min-width: 32px; text-align: right; }
+
+    .delay { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; font-size: 13px; }
+    .delay-label { color: var(--bd-muted); }
+    .delay-value { font: 500 14px/1 var(--bd-display); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+    input[type=range] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; margin: 0;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 4px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--bd-wait) var(--fill), #ffffff1a var(--fill));
+    }
+    input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #ffffff1a; }
+    input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--bd-wait); }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; margin-top: -8px;
+      background: #eef2f4; border: 4px solid var(--bd-bg); box-shadow: 0 0 0 1px var(--bd-line);
+    }
+    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #eef2f4; border: 3px solid var(--bd-bg); }
+
+    button { font: inherit; }
+    .primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 13px 16px; border-radius: 14px; border: 0; cursor: pointer;
+      background: var(--bd-water); color: #04202d; font: 600 15px/1 var(--bd-display); letter-spacing: .2px;
+      transition: filter .15s, transform .1s;
+    }
+    .primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .primary:active:not(:disabled) { transform: scale(.99); }
+    .primary:disabled { background: var(--bd-raised); color: var(--bd-muted); cursor: not-allowed; }
+    .primary.ghost { background: transparent; color: var(--bd-text); border: 1px solid var(--bd-line); }
+    .primary.ghost.danger { color: var(--bd-alert); border-color: color-mix(in srgb, var(--bd-alert) 40%, transparent); }
+    .phase-delayed .primary.ghost { color: var(--bd-wait); border-color: color-mix(in srgb, var(--bd-wait) 45%, transparent); }
+    .primary ha-icon { --mdc-icon-size: 18px; }
+    .hint { margin: -4px 0 0; font-size: 12px; color: var(--bd-wait); }
+    .running-info { display: flex; flex-direction: column; gap: 12px; }
+    .ends { margin: 0; font: 400 22px/1.2 var(--bd-display); }
+
+    .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px;
+      background: transparent; border: 1px solid var(--bd-line); color: var(--bd-muted); font-size: 13px; cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .toggle ha-icon { --mdc-icon-size: 16px; }
+    .toggle.on { color: var(--bd-text); background: var(--bd-raised); border-color: color-mix(in srgb, var(--bd-water) 50%, transparent); }
+    .toggle.on ha-icon { color: var(--bd-water); }
+    .toggle:disabled { opacity: .35; cursor: default; }
+
+    /* ── status + details ─────────────────────────────── */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 12px; border-top: 1px solid #ffffff0f; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--bd-muted); }
+    .chip ha-icon { --mdc-icon-size: 16px; }
+    .chip-value { color: var(--bd-text); }
+    .chip.warn, .chip.warn .chip-value { color: var(--bd-wait); }
+
+    .details-toggle {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; margin-top: -4px;
+      background: none; border: 0; color: var(--bd-muted); font-size: 12.5px; padding: 4px 0; cursor: pointer;
+    }
+    .details-toggle ha-icon { --mdc-icon-size: 18px; transition: transform .25s; }
+    .details-toggle ha-icon.flip { transform: rotate(180deg); }
+    .details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .details.open { grid-template-rows: 1fr; }
+    .details-inner { overflow: hidden; display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @container (min-width: 540px) { .details-inner { grid-template-columns: 1fr 1fr; } }
+    .detail { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ffffff0a; font-size: 13px; }
+    .detail ha-icon { --mdc-icon-size: 18px; color: var(--bd-muted); }
+    .detail-label { flex: 1; color: var(--bd-muted); display: flex; flex-direction: column; }
+    .detail-label small { font-size: 11px; opacity: .7; }
+    .detail-value { font-variant-numeric: tabular-nums; }
+    .detail.warn .detail-value { color: var(--bd-wait); }
+
+    .empty { padding: 32px 20px; text-align: center; color: var(--bd-muted); }
+    .empty ha-icon { --mdc-icon-size: 40px; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--bd-water); outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .running .arm, .running .jet, .running .shimmer, .finished .steam path { animation: none; }
+      .running .jet { opacity: .5; }
+      .ring, .details { transition: none; }
+    }
+  `);var T=class extends g{setConfig(e){this._config={...e}}_lang(){return(this.hass?.locale?.language??"en").split("-")[0]==="es"?"es":"en"}_emit(e){this._config=e,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:e}}))}_set(e,t){let i={...this._config,[e]:t};e==="name"&&!t&&delete i.name,this._emit(i)}_toggleHide(e){let t=re(this._config);t.has(e)?t.delete(e):t.add(e);let i={...this._config,hide:[...t]};delete i.sensors,delete i.controls,this._emit(i)}render(){if(!this.hass||!this._config)return d;let e=this._lang(),t=re(this._config),i=new Set(Object.values(this.hass.entities??{}).filter(s=>s.platform==="bosch_dishwasher"&&s.device_id).map(s=>s.device_id));return c`
       <div class="form">
-        <ha-device-picker
-          .hass=${this.hass}
-          .value=${this._config.device??""}
-          .configValue=${"device"}
-          .deviceFilter=${i}
-          label="Bosch dishwasher"
-          @value-changed=${this._valueChanged}
-        ></ha-device-picker>
-
-        <ha-textfield
-          .value=${this._config.name??""}
-          .configValue=${"name"}
-          label="Name (optional)"
-          @input=${this._valueChanged}
-        ></ha-textfield>
-
-        <div class="section-title">${this._t("sensors_title")}</div>
-        <div class="check-grid">
-          ${oe.map(o=>a`
-            <label class="check-row">
-              <input type="checkbox"
-                     .checked=${e.includes(o.key)}
-                     @change=${()=>this._toggleItem("sensors",o.key)}>
-              <span>${o.icon} ${this._sensorLabel(o)}</span>
-            </label>
-          `)}
+        <ha-device-picker .hass=${this.hass} .value=${this._config.device??""}
+          .deviceFilter=${s=>i.has(s.id)} label=${e==="es"?"Lavavajillas":"Dishwasher"}
+          @value-changed=${s=>this._set("device",s.detail.value)}></ha-device-picker>
+        <ha-textfield .value=${this._config.name??""} label=${e==="es"?"Nombre (opcional)":"Name (optional)"}
+          @input=${s=>this._set("name",s.target.value)}></ha-textfield>
+        <p class="title">${e==="es"?"Mostrar":"Show"}</p>
+        <div class="grid">
+          ${We.map(s=>c`
+            <label class="row">
+              <input type="checkbox" .checked=${!t.has(s.key)} @change=${()=>this._toggleHide(s.key)}>
+              <span>${s.label[e]}</span>
+            </label>`)}
         </div>
-
-        <div class="section-title">${this._t("controls_title")}</div>
-        <div class="check-grid">
-          ${Oe.map(o=>a`
-            <label class="check-row">
-              <input type="checkbox"
-                     .checked=${t.includes(o.key)}
-                     @change=${()=>this._toggleItem("controls",o.key)}>
-              <span>${this._controlLabel(o)}</span>
-            </label>
-          `)}
-        </div>
-      </div>
-    `}};N(H,"properties",{hass:{attribute:!1},_config:{state:!0}}),N(H,"styles",V`
+      </div>`}};S(T,"properties",{hass:{attribute:!1},_config:{state:!0}}),S(T,"styles",H`
     .form { display: flex; flex-direction: column; gap: 14px; padding: 8px 0; }
     ha-device-picker, ha-textfield { display: block; width: 100%; }
-    .section-title {
-      font-size: 11px; font-weight: 700; letter-spacing: 1px;
-      color: var(--secondary-text-color, #8b949e);
-      text-transform: uppercase; margin-top: 4px;
-    }
-    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .check-row {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; cursor: pointer;
-      padding: 4px 6px; border-radius: 6px;
-    }
-    .check-row:hover { background: var(--secondary-background-color, #21262d); }
-    .check-row input { accent-color: var(--primary-color, #00b4d8); width: 16px; height: 16px; cursor: pointer; }
-  `);customElements.define("bosch-dishwasher-card",M);customElements.define("bosch-dishwasher-card-editor",H);window.customCards=window.customCards||[];window.customCards.push({type:"bosch-dishwasher-card",name:"Bosch Dishwasher",description:"Control and monitor a Bosch / Siemens / Neff / Balay dishwasher connected via Home Connect.",preview:!0,documentationURL:"https://github.com/iskael/bosch-dishwasher"});
+    .title { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; padding: 4px 0; }
+    .row input { width: 16px; height: 16px; accent-color: var(--primary-color); }
+  `);customElements.define("bosch-dishwasher-card",j);customElements.define("bosch-dishwasher-card-editor",T);window.customCards=window.customCards||[];window.customCards.push({type:"bosch-dishwasher-card",name:"Bosch Dishwasher",description:"Bosch / Siemens / Neff / Balay dishwasher: live spray-arm dial, delayed start, maintenance.",preview:!0,documentationURL:"https://github.com/iskael/bosch-dishwasher"});
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

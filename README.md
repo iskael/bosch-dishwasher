@@ -67,7 +67,12 @@ YAML equivalent:
 type: custom:bosch-dishwasher-card
 device: 2c4a1f8b9e7d4f6a8c3b1d5e7f9a2b4c   # device_id from the picker
 name: Lavavajillas                          # optional override
+hide: [child_lock]                          # optional: parts NOT to show
 ```
+
+The card is built around a dial looking into the machine: the spray arm turns while it washes, the ring shows progress (or the countdown to a delayed start) and steam rises when it is done. The ring colour follows the state. Status chips, energy / water forecast, a one-slider delayed start, option toggles and a collapsible *Details* panel (forecasts, machine care, washes, remote start) sit around it. Animations respect *reduce motion*.
+
+`hide` accepts: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Anything not hidden is shown, so features added in later versions appear by themselves. Configs from v1/v2 (`sensors:` / `controls:` lists) keep working and are migrated the next time the card is edited.
 
 ## Entities exposed by the integration
 
