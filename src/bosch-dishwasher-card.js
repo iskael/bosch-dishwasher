@@ -619,7 +619,7 @@ class BoschDishwasherCard extends LitElement {
                   @change=${(e) => this._call('selected_program', 'select_option', { option: e.target.value })}>
             ${programOptions.length === 0
               ? html`<option disabled>—</option>`
-              : programOptions.map(opt => html`<option value="${opt}">${programLabel(opt)}</option>`)}
+              : programOptions.map(opt => html`<option value="${opt}" ?selected=${opt === selectedProgram}>${programLabel(opt)}</option>`)}
           </select>`;
       }
       case 'stop_program':

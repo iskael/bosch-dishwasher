@@ -126,7 +126,7 @@ var Re=Object.defineProperty;var Te=(r,e,t)=>e in r?Re(r,e,{enumerable:!0,config
           <select class="ctrl-select"
                   .value=${s}
                   @change=${o=>this._call("selected_program","select_option",{option:o.target.value})}>
-            ${i.length===0?a`<option disabled>—</option>`:i.map(o=>a`<option value="${o}">${Ce(o)}</option>`)}
+            ${i.length===0?a`<option disabled>—</option>`:i.map(o=>a`<option value="${o}" ?selected=${o===s}>${Ce(o)}</option>`)}
           </select>`}case"stop_program":return a`
           <button class="ctrl-btn danger" ?disabled=${!t}
                   @click=${()=>this._call("stop_program","press")}>
