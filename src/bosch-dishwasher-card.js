@@ -57,6 +57,23 @@ const I18N = {
     turbo: 'Rápido', silence: 'Silencio', extra_dry: 'Extra seco', half_load: 'Media carga', child_lock: 'Bloqueo',
     power: 'Encendido', check: 'Revisar', pick_device: 'Abre el editor y elige un lavavajillas Bosch.',
   },
+  de: {
+    ready: 'Bereit', off: 'Aus', running: 'Spült', paused: 'Pausiert', delayed: 'Wartet auf Start',
+    finished: 'Fertig', aborting: 'Wird abgebrochen', error: 'Braucht Aufmerksamkeit', action_required: 'Braucht Aufmerksamkeit',
+    offline: 'Offline', inactive: 'Aus',
+    min_left: 'Min. übrig', h: 'Std.', ends_at: 'Fertig um {t}', starts_at: 'Startet um {t}', starts_in: 'in {d}',
+    can_open: 'Kann geöffnet werden', start_now: 'Jetzt starten', start_at: 'Starten um {t}', cancel: 'Start abbrechen',
+    stop: 'Stoppen', program: 'Programm', delay: 'Start', now: 'jetzt',
+    door: 'Tür', door_open: 'Offen', door_closed: 'Geschlossen', salt: 'Salz', rinse: 'Klarspüler', low: 'Niedrig', ok: 'OK',
+    link_local: 'Lokal', link_cloud: 'Cloud', link_offline: 'Offline',
+    details: 'Details', energy: 'Energie', water: 'Wasser', expected: 'erwartet für dieses Programm',
+    care: 'Maschinenpflege', care_in: 'in {n} Spülgängen', care_now: 'jetzt fällig', washes: 'Spülgänge', remote: 'Fernstart',
+    allowed: 'Erlaubt', not_allowed: 'Am Geschirrspüler aktivieren', link: 'Verbindung',
+    why_door: 'Zum Starten die Tür schließen', why_remote: 'Fernstart am Geschirrspüler aktivieren',
+    why_program: 'Programm wählen', why_offline: 'Der Geschirrspüler ist offline',
+    turbo: 'Schnell', silence: 'Leise', extra_dry: 'Extra trocken', half_load: 'Halbe Beladung', child_lock: 'Kindersicherung',
+    power: 'Ein/Aus', check: 'Prüfen', pick_device: 'Öffne den Editor und wähle einen Bosch-Geschirrspüler.',
+  },
 };
 
 const PROGRAM_NAMES = {
@@ -70,7 +87,18 @@ const PROGRAM_NAMES = {
     kurz_60: 'Rápido 60°', quick_45: 'Rápido 45°', super_60: 'Super 60°', glas_40: 'Cristal 40°',
     mixed_load: 'Carga mixta', night_wash: 'Nocturno', pre_rinse: 'Prelavado', machine_care: 'Cuidado de la máquina',
   },
+  de: {
+    auto_2: 'Auto', eco_50: 'Eco 50°', intensiv_70: 'Intensiv 70°', intensiv_power: 'Intensiv Power',
+    kurz_60: 'Kurz 60°', quick_45: 'Schnell 45°', super_60: 'Super 60°', glas_40: 'Glas 40°',
+    mixed_load: 'Gemischte Beladung', night_wash: 'Nachtspülen', pre_rinse: 'Vorspülen', machine_care: 'Maschinenpflege',
+  },
 };
+
+const LANGS = ['en', 'es', 'de'];
+function langOf(hass) {
+  const l = (hass?.locale?.language ?? 'en').split('-')[0];
+  return LANGS.includes(l) ? l : 'en';
+}
 
 // capability → (domain, translation_key) registered by the integration.
 const CAPABILITIES = {
@@ -118,12 +146,12 @@ const OPTION_TOGGLES = [
 
 // What the editor can hide. Anything not listed in `hide` is shown.
 const HIDEABLE = [
-  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores' } },
-  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto' } },
-  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido' } },
-  { key: 'details',     label: { en: 'Details', es: 'Detalles' } },
-  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido' } },
-  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label] } })),
+  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores', de: 'Statusanzeigen' } },
+  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto', de: 'Energie-/Wasserprognose' } },
+  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido', de: 'Startzeitvorwahl' } },
+  { key: 'details',     label: { en: 'Details', es: 'Detalles', de: 'Details' } },
+  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido', de: 'Ein/Aus-Taste' } },
+  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label], de: I18N.de[o.label] } })),
 ];
 const DEFAULT_HIDE = ['child_lock'];
 
@@ -186,7 +214,7 @@ class BoschDishwasherCard extends LitElement {
   }
 
   // ── helpers ────────────────────────────────────────────────────────────
-  _lang() { return (this.hass?.locale?.language ?? 'en').split('-')[0] === 'es' ? 'es' : 'en'; }
+  _lang() { return langOf(this.hass); }
   _t(key, vars) {
     let s = I18N[this._lang()][key] ?? I18N.en[key] ?? key;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
@@ -783,7 +811,7 @@ class BoschDishwasherCardEditor extends LitElement {
   static properties = { hass: { attribute: false }, _config: { state: true } };
 
   setConfig(config) { this._config = { ...config }; }
-  _lang() { return (this.hass?.locale?.language ?? 'en').split('-')[0] === 'es' ? 'es' : 'en'; }
+  _lang() { return langOf(this.hass); }
 
   _emit(next) {
     this._config = next;
@@ -805,17 +833,22 @@ class BoschDishwasherCardEditor extends LitElement {
   render() {
     if (!this.hass || !this._config) return nothing;
     const lang = this._lang();
+    const L = {
+      device: { en: 'Dishwasher', es: 'Lavavajillas', de: 'Geschirrspüler' }[lang],
+      name: { en: 'Name (optional)', es: 'Nombre (opcional)', de: 'Name (optional)' }[lang],
+      show: { en: 'Show', es: 'Mostrar', de: 'Anzeigen' }[lang],
+    };
     const hidden = hiddenFrom(this._config);
     const ids = new Set(Object.values(this.hass.entities ?? {})
       .filter(e => e.platform === 'bosch_dishwasher' && e.device_id).map(e => e.device_id));
     return html`
       <div class="form">
         <ha-device-picker .hass=${this.hass} .value=${this._config.device ?? ''}
-          .deviceFilter=${d => ids.has(d.id)} label=${lang === 'es' ? 'Lavavajillas' : 'Dishwasher'}
+          .deviceFilter=${d => ids.has(d.id)} label=${L.device}
           @value-changed=${e => this._set('device', e.detail.value)}></ha-device-picker>
-        <ha-textfield .value=${this._config.name ?? ''} label=${lang === 'es' ? 'Nombre (opcional)' : 'Name (optional)'}
+        <ha-textfield .value=${this._config.name ?? ''} label=${L.name}
           @input=${e => this._set('name', e.target.value)}></ha-textfield>
-        <p class="title">${lang === 'es' ? 'Mostrar' : 'Show'}</p>
+        <p class="title">${L.show}</p>
         <div class="grid">
           ${HIDEABLE.map(h => html`
             <label class="row">

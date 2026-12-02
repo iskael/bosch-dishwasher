@@ -118,7 +118,7 @@
     }
     return {
       states, entities, devices: { [DEV]: { id: DEV, name: 'Lavavajillas', name_by_user: null } },
-      locale: { language: 'es' },
+      locale: { language: new URLSearchParams(location.search).get('lang') || 'es' },
       callService(d, s, data) { console.log('callService:', d, s, JSON.stringify(data)); },
     };
   }

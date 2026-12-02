@@ -1,0 +1,235 @@
+{
+  "application_credentials": {"description": "Lege deine Home-Connect-Entwickleranwendung im [Home Connect Developer Portal]({applications_url}) an und füge hier **Client ID** und **Client Secret** ein. Die Weiterleitungs-URI der Anwendung muss `{redirect_url}` sein."},
+  "config": {
+    "abort": {
+      "already_configured": "Dieses Home-Connect-Konto ist bereits eingerichtet.",
+      "wrong_account": "Melde dich erneut mit demselben Home-Connect-Konto an."
+    },
+    "create_entry": {"default": "Erfolgreich bei Home Connect angemeldet."},
+    "step": {
+      "reauth_confirm": {
+        "description": "Die Integration Bosch Dishwasher muss dein Home-Connect-Konto erneut anmelden.",
+        "title": "Bosch Dishwasher erneut anmelden"
+      }
+    }
+  },
+  "exceptions": {
+    "set_option": {"message": "Option konnte nicht gesetzt werden: {error}"},
+    "set_setting": {"message": "Einstellung konnte nicht geändert werden: {error}"},
+    "set_power": {"message": "Ein/Aus konnte nicht geändert werden: {error}"},
+    "select_program": {"message": "Programm konnte nicht gewählt werden: {error}"},
+    "press_command": {"message": "Befehl konnte nicht gesendet werden: {error}"},
+    "stop_program": {"message": "Programm konnte nicht gestoppt werden: {error}"},
+    "unknown_program": {"message": "Unbekanntes Spülprogramm: {program}"},
+    "no_selected_program": {"message": "Wähle vor dem Start ein Programm."},
+    "start_program": {"message": "Programm konnte nicht gestartet werden: {error}"}
+  },
+  "entity": {
+    "binary_sensor": {
+      "remote_control": {"name": "Fernsteuerung"},
+      "remote_control_start_allowed": {"name": "Fernstart"},
+      "local_control": {"name": "Bedienung am Gerät"},
+      "salt_nearly_empty": {"name": "Salz fast leer"},
+      "rinse_aid_nearly_empty": {"name": "Klarspüler fast leer"},
+      "connected": {"name": "Verbunden"},
+      "aqua_stop": {"name": "Aqua-Stop"},
+      "low_water_pressure": {"name": "Niedriger Wasserdruck"},
+      "salt_lack": {"name": "Salz leer"},
+      "rinse_aid_lack": {"name": "Klarspüler leer"},
+      "check_filter": {"name": "Filter prüfen"},
+      "drain_pump_blocked": {"name": "Abwasserpumpe blockiert"},
+      "draining_not_possible": {"name": "Abpumpen nicht möglich"},
+      "waterheater_calcified": {"name": "Heizung verkalkt"},
+      "internal_error": {"name": "Interner Fehler"},
+      "machine_care_reminder": {"name": "Maschinenpflege fällig"},
+      "machine_care_filter_reminder": {"name": "Maschinenpflege und Filterreinigung fällig"},
+      "filter_cleaning_reminder": {"name": "Filterreinigung fällig"}
+    },
+    "button": {
+      "open_door": {"name": "Tür öffnen"},
+      "partly_open_door": {"name": "Tür einen Spalt öffnen"},
+      "pause_program": {"name": "Programm pausieren"},
+      "resume_program": {"name": "Programm fortsetzen"},
+      "stop_program": {"name": "Programm stoppen"},
+      "start_program": {"name": "Programm starten"}
+    },
+    "select": {
+      "active_program": {
+        "name": "Aktives Programm",
+        "state": {
+          "dishcare_dishwasher_program_auto_1": "Auto 1",
+          "dishcare_dishwasher_program_auto_2": "Auto 2",
+          "dishcare_dishwasher_program_auto_3": "Auto 3",
+          "dishcare_dishwasher_program_auto_half_load": "Auto halbe Beladung",
+          "dishcare_dishwasher_program_eco_50": "Eco 50 °C",
+          "dishcare_dishwasher_program_express_sparkle_65": "Express Glanz 65 °C",
+          "dishcare_dishwasher_program_glas_40": "Glas 40 °C",
+          "dishcare_dishwasher_program_glass_care": "Glasschonend",
+          "dishcare_dishwasher_program_intensiv_45": "Intensiv 45 °C",
+          "dishcare_dishwasher_program_intensiv_70": "Intensiv 70 °C",
+          "dishcare_dishwasher_program_intensiv_power": "Intensiv Power",
+          "dishcare_dishwasher_program_intensive_fixed_zone": "Intensivzone fest",
+          "dishcare_dishwasher_program_kurz_60": "Kurz 60 °C",
+          "dishcare_dishwasher_program_learning_dishwasher": "Intelligent",
+          "dishcare_dishwasher_program_machine_care": "Maschinenpflege",
+          "dishcare_dishwasher_program_magic_daily": "Magic Daily",
+          "dishcare_dishwasher_program_maximum_cleaning": "Maximale Reinigung",
+          "dishcare_dishwasher_program_mixed_load": "Gemischte Beladung",
+          "dishcare_dishwasher_program_night_wash": "Nachtspülen",
+          "dishcare_dishwasher_program_normal_45": "Normal 45 °C",
+          "dishcare_dishwasher_program_normal_65": "Normal 65 °C",
+          "dishcare_dishwasher_program_pre_rinse": "Vorspülen",
+          "dishcare_dishwasher_program_quick_45": "Schnell 45 °C",
+          "dishcare_dishwasher_program_quick_65": "Schnell 65 °C",
+          "dishcare_dishwasher_program_steam_fresh": "Dampffrisch",
+          "dishcare_dishwasher_program_super_60": "Super 60 °C"
+        }
+      },
+      "selected_program": {
+        "name": "Gewähltes Programm",
+        "state": {
+          "dishcare_dishwasher_program_auto_1": "Auto 1",
+          "dishcare_dishwasher_program_auto_2": "Auto 2",
+          "dishcare_dishwasher_program_auto_3": "Auto 3",
+          "dishcare_dishwasher_program_auto_half_load": "Auto halbe Beladung",
+          "dishcare_dishwasher_program_eco_50": "Eco 50 °C",
+          "dishcare_dishwasher_program_express_sparkle_65": "Express Glanz 65 °C",
+          "dishcare_dishwasher_program_glas_40": "Glas 40 °C",
+          "dishcare_dishwasher_program_glass_care": "Glasschonend",
+          "dishcare_dishwasher_program_intensiv_45": "Intensiv 45 °C",
+          "dishcare_dishwasher_program_intensiv_70": "Intensiv 70 °C",
+          "dishcare_dishwasher_program_intensiv_power": "Intensiv Power",
+          "dishcare_dishwasher_program_intensive_fixed_zone": "Intensivzone fest",
+          "dishcare_dishwasher_program_kurz_60": "Kurz 60 °C",
+          "dishcare_dishwasher_program_learning_dishwasher": "Intelligent",
+          "dishcare_dishwasher_program_machine_care": "Maschinenpflege",
+          "dishcare_dishwasher_program_magic_daily": "Magic Daily",
+          "dishcare_dishwasher_program_maximum_cleaning": "Maximale Reinigung",
+          "dishcare_dishwasher_program_mixed_load": "Gemischte Beladung",
+          "dishcare_dishwasher_program_night_wash": "Nachtspülen",
+          "dishcare_dishwasher_program_normal_45": "Normal 45 °C",
+          "dishcare_dishwasher_program_normal_65": "Normal 65 °C",
+          "dishcare_dishwasher_program_pre_rinse": "Vorspülen",
+          "dishcare_dishwasher_program_quick_45": "Schnell 45 °C",
+          "dishcare_dishwasher_program_quick_65": "Schnell 65 °C",
+          "dishcare_dishwasher_program_steam_fresh": "Dampffrisch",
+          "dishcare_dishwasher_program_super_60": "Super 60 °C"
+        }
+      }
+    },
+    "sensor": {
+      "operation_state": {
+        "name": "Betriebszustand",
+        "state": {
+          "inactive": "Inaktiv",
+          "ready": "Bereit",
+          "delayed_start": "Startzeitvorwahl",
+          "run": "Läuft",
+          "pause": "Pausiert",
+          "action_required": "Aktion erforderlich",
+          "finished": "Fertig",
+          "error": "Fehler",
+          "aborting": "Wird abgebrochen"
+        }
+      },
+      "door_state": {
+        "name": "Tür",
+        "state": {
+          "open": "Offen",
+          "closed": "Geschlossen",
+          "locked": "Verriegelt"
+        }
+      },
+      "program_progress": {"name": "Programmfortschritt"},
+      "remaining_program_time": {"name": "Restzeit"},
+      "program_finished": {
+        "name": "Programm beendet",
+        "state": {
+          "off": "Aus",
+          "present": "Aktiv",
+          "confirmed": "Bestätigt"
+        }
+      },
+      "program_aborted": {
+        "name": "Programm abgebrochen",
+        "state": {
+          "off": "Aus",
+          "present": "Aktiv",
+          "confirmed": "Bestätigt"
+        }
+      },
+      "start_in_relative": {"name": "Geplanter Start"},
+      "energy_forecast": {"name": "Energieprognose"},
+      "water_forecast": {"name": "Wasserprognose"},
+      "transport": {
+        "name": "Verbindung",
+        "state": {
+          "local": "Lokales Netzwerk",
+          "cloud": "Cloud",
+          "offline": "Offline"
+        }
+      },
+      "machine_care_remaining_runs": {
+        "name": "Maschinenpflege in",
+        "unit_of_measurement": "Spülgänge"
+      },
+      "programs_started": {"name": "Gestartete Programme"}
+    },
+    "switch": {
+      "power": {"name": "Ein/Aus"},
+      "child_lock": {"name": "Kindersicherung"},
+      "intensiv_zone": {"name": "IntensivZone"},
+      "brilliance_dry": {"name": "BrillianceDry"},
+      "vario_speed_plus": {"name": "VarioSpeed+"},
+      "silence_on_demand": {"name": "Silence on demand"},
+      "half_load": {"name": "Halbe Beladung"},
+      "extra_dry": {"name": "Extra trocken"},
+      "hygiene_plus": {"name": "Hygiene+"},
+      "eco_dry": {"name": "Eco trocken"},
+      "zeolite_dry": {"name": "Zeolith-Trocknung"}
+    },
+    "number": {
+      "start_delay": {"name": "Startverzögerung"}
+    },
+    "event": {
+      "program_event": {
+        "name": "Programm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Fertig",
+              "aborted": "Abgebrochen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "appliance_offline": {
+      "title": "{name} ist offline",
+      "description": "Der Geschirrspüler ist seit {since} über Home Connect nicht erreichbar. Vermutlich hat er die WLAN-Verbindung verloren: verbinde ihn über seine Home-Connect-Taste neu oder trenne ihn kurz vom Strom."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lokale Verbindung",
+        "menu_options": {
+          "local_login": "Über das lokale Netzwerk verbinden",
+          "local_remove": "Lokale Verbindung trennen (nur Cloud)"
+        }
+      },
+      "local_login": {
+        "title": "Über das lokale Netzwerk verbinden",
+        "description": "Hierfür meldest du dich einmalig bei deinem Konto der **Home-Connect-App** an, um den Schlüssel herunterzuladen, mit dem der Geschirrspüler in deinem Netzwerk erreicht wird.\n\n1. Öffne [diese Anmeldeseite]({url}) und melde dich mit dem Konto der App an.\n2. Der Browser landet auf einer Home-Connect-Seite (eventuell mit QR-Code). Ignoriere sie und kopiere die **vollständige Adresse** aus der Adressleiste.\n3. Füge sie unten ein.\n\nDanach wird der Geschirrspüler direkt über dein lokales Netzwerk gesteuert; die Cloud bleibt als Rückfallebene.",
+        "data": {"answer": "Adresse aus der Adressleiste"}
+      }
+    },
+    "error": {
+      "local_auth": "Home Connect hat die Anmeldung abgelehnt. Öffne die Seite erneut und füge die neue Adresse ein (jede gilt nur einmal).",
+      "local_fetch": "Angemeldet, aber der Schlüssel des Geschirrspülers konnte nicht heruntergeladen werden. Versuche es später erneut.",
+      "local_no_key": "Das Konto hat keinen lokalen Schlüssel für diesen Geschirrspüler."
+    }
+  }
+}

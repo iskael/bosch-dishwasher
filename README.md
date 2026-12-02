@@ -1,19 +1,23 @@
 # Bosch Dishwasher
 
-A self-contained Home Assistant integration **and** Lovelace card for Bosch / Siemens / Neff / Balay dishwashers via the Home Connect cloud API. One install, one OAuth flow, one device per dishwasher, and a polished dashboard card with no manual entity wiring.
+**English** | [Español](README.es.md) | [Deutsch](README.de.md)
+
+A self-contained Home Assistant integration **and** Lovelace card for Bosch / Siemens / Neff / Balay dishwashers — over the Home Connect cloud API and, optionally, **directly on your local network**. One install, one device per dishwasher, and a dashboard card with no manual entity wiring.
 
 This integration **does not depend on** Home Assistant's core `home_connect` component. It only knows about dishwashers and ships everything it needs.
 
-![preview](https://raw.githubusercontent.com/iskael/bosch-dishwasher/main/docs/images/card-running.png)
+![card while washing](https://raw.githubusercontent.com/iskael/bosch-dishwasher/main/docs/images/card-running.png)
 
-![card editor with live preview](https://raw.githubusercontent.com/iskael/bosch-dishwasher/main/docs/images/card-editor-preview.png)
+![card ready, details open](https://raw.githubusercontent.com/iskael/bosch-dishwasher/main/docs/images/card-details.png)
 
 ## What you get
 
 - A `bosch_dishwasher` integration that discovers every dishwasher on your Home Connect account and creates one device per appliance
 - Full Home Connect entity coverage: power, child lock, all 9 option switches (Intensiv Zone, Brilliance Dry, VarioSpeed+, Silence on Demand, Half Load, Extra Dry, Hygiene+, Eco Dry, Zeolite Dry), program selectors, door, operation state, progress, remaining time, salt / rinse-aid warnings, remote control flags, open / pause / resume / stop buttons
 - A Lovelace card auto-registered as `custom:bosch-dishwasher-card` with a GUI device-picker editor — no entity-id typing
-- English + Spanish translations from day one
+- Optional local (LAN) connection with automatic cloud fallback, plus maintenance data the cloud never exposes
+- Start now or delayed, a *finished / aborted* event for automations, and a repair notice when the dishwasher drops off Wi-Fi
+- English, Spanish, German and Italian
 - DHCP discovery: HA auto-prompts you to configure the integration when a Bosch / Siemens / Neff / Balay appliance appears on your network
 
 ## Prerequisites
@@ -147,7 +151,7 @@ python3 -m http.server 8080
 # Open http://localhost:8080/dev/test.html
 ```
 
-`dev/test.html` simulates the live integration via mocked `hass.entities` + `hass.devices` and supports three modes: device-id (new), legacy prefix, and two-dishwasher (verifies the picker).
+`dev/test.html` simulates the live integration via mocked `hass.entities` + `hass.devices` (idle, delayed, running, finished, warnings, off). Add `?lang=de` or `?lang=en` to the URL to check a language.
 
 The Python integration lives in `custom_components/bosch_dishwasher/`. See [`CLAUDE.md`](CLAUDE.md) for the architectural map.
 
@@ -157,4 +161,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Credits & disclaimer
 
-Not affiliated with or endorsed by BSH Hausgeräte GmbH. "Bosch", "Siemens", "Neff", "Balay" are trademarks of their respective owners. The SVG illustration in the card is a generic dishwasher front view, not a reproduction of any branded product.
+Not affiliated with or endorsed by BSH Hausgeräte GmbH. "Bosch", "Siemens", "Neff", "Balay" are trademarks of their respective owners. The card's dial and the integration icon are original illustrations of a generic spray arm, not a reproduction of any branded product.
