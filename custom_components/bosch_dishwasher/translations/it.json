@@ -31,7 +31,19 @@
       "local_control": {"name": "Controllo locale"},
       "salt_nearly_empty": {"name": "Sale quasi esaurito"},
       "rinse_aid_nearly_empty": {"name": "Brillantante quasi esaurito"},
-      "connected": {"name": "Connesso"}
+      "connected": {"name": "Connesso"},
+      "aqua_stop": {"name": "Aqua-Stop"},
+      "low_water_pressure": {"name": "Pressione dell'acqua bassa"},
+      "salt_lack": {"name": "Sale esaurito"},
+      "rinse_aid_lack": {"name": "Brillantante esaurito"},
+      "check_filter": {"name": "Controllare il filtro"},
+      "drain_pump_blocked": {"name": "Pompa di scarico bloccata"},
+      "draining_not_possible": {"name": "Scarico impossibile"},
+      "waterheater_calcified": {"name": "Riscaldatore calcificato"},
+      "internal_error": {"name": "Errore interno"},
+      "machine_care_reminder": {"name": "Cura della macchina necessaria"},
+      "machine_care_filter_reminder": {"name": "Cura della macchina e pulizia del filtro"},
+      "filter_cleaning_reminder": {"name": "Pulizia del filtro necessaria"}
     },
     "button": {
       "open_door": {"name": "Apri porta"},
@@ -148,7 +160,20 @@
       },
       "start_in_relative": {"name": "Avvio programmato"},
       "energy_forecast": {"name": "Previsione energia"},
-      "water_forecast": {"name": "Previsione acqua"}
+      "water_forecast": {"name": "Previsione acqua"},
+      "transport": {
+        "name": "Connessione",
+        "state": {
+          "local": "Rete locale",
+          "cloud": "Cloud",
+          "offline": "Non raggiungibile"
+        }
+      },
+      "machine_care_remaining_runs": {
+        "name": "Cura della macchina tra",
+        "unit_of_measurement": "lavaggi"
+      },
+      "programs_started": {"name": "Programmi avviati"}
     },
     "switch": {
       "power": {"name": "Alimentazione"},
@@ -184,6 +209,27 @@
     "appliance_offline": {
       "title": "{name} non è raggiungibile",
       "description": "La lavastoviglie non è raggiungibile tramite Home Connect dal {since}. Probabilmente si è disconnessa dal Wi-Fi: ricollegala con il tasto Home Connect o spegnila e riaccendila."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Connessione locale",
+        "menu_options": {
+          "local_login": "Connetti sulla rete locale",
+          "local_remove": "Disconnetti la rete locale (solo cloud)"
+        }
+      },
+      "local_login": {
+        "title": "Connetti sulla rete locale",
+        "description": "Accede una sola volta al tuo account dell'**app Home Connect** per scaricare la chiave con cui la lavastoviglie si raggiunge sulla tua rete.\n\n1. Apri [questa pagina di accesso]({url}) ed entra con l'account dell'app.\n2. Il browser finisce su una pagina Home Connect (può mostrare un codice QR). Ignorala e copia l'**indirizzo completo** dalla barra degli indirizzi.\n3. Incollalo qui sotto.\n\nDa allora la lavastoviglie si controlla direttamente sulla rete locale; il cloud resta di riserva.",
+        "data": {"answer": "Indirizzo dalla barra degli indirizzi"}
+      }
+    },
+    "error": {
+      "local_auth": "Home Connect ha rifiutato l'accesso. Riapri la pagina e incolla il nuovo indirizzo (ognuno vale una volta).",
+      "local_fetch": "Accesso riuscito, ma non è stato possibile scaricare la chiave. Riprova più tardi.",
+      "local_no_key": "L'account non ha una chiave locale per questa lavastoviglie."
     }
   }
 }

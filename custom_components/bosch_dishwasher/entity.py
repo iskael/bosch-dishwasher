@@ -64,7 +64,10 @@ class HomeConnectEntity(CoordinatorEntity[HomeConnectApplianceCoordinator]):
     @property
     def available(self) -> bool:
         """Return True when the appliance is connected."""
-        return self.appliance.info.connected and super().available
+        coordinator = self.coordinator
+        return coordinator.reachable and (
+            super().available or coordinator.local_talking
+        )
 
     async def async_set_option_with_key(
         self, option_key: OptionKey, value: Any

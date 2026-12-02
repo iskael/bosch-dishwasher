@@ -36,6 +36,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -53,6 +54,12 @@ from .const import (
     OFFLINE_ISSUE_AFTER_HOURS,
     OFFLINE_ISSUE_ID,
 )
+
+from .local.bridge import Known, LocalBridge
+from .local.finder import Finder
+from .routing import RoutingClient
+
+LOCAL_STORE_VERSION = 1
 
 # One-off program events surfaced as an HA event entity.
 PROGRAM_EVENT_TYPES: dict[EventKey, str] = {
@@ -125,6 +132,9 @@ class HomeConnectApplianceData:
     start_delay_s: int = 0
     # When the appliance was first seen unreachable (None while connected).
     offline_since: datetime | None = None
+    # Every value the LAN connection reported, by key — including keys the
+    # cloud API never exposes (maintenance reminders, counters, …).
+    raw: dict[str, Any] = field(default_factory=dict)
 
 
 class HomeConnectApplianceCoordinator(
@@ -149,8 +159,33 @@ class HomeConnectApplianceCoordinator(
             name=f"{DOMAIN}-{appliance.ha_id}",
             update_interval=timedelta(minutes=30),
         )
-        self.client = client
+        self.client = RoutingClient(client, self)
         self.data = HomeConnectApplianceData(info=appliance)
+        # Set when a LAN connection is configured for this appliance.
+        self.local: LocalBridge | None = None
+
+    @property
+    def local_talking(self) -> bool:
+        """True while the LAN connection to the appliance is up."""
+        return self.local is not None and self.local.talking
+
+    @property
+    def reachable(self) -> bool:
+        """Reachable over the cloud or the LAN."""
+        return bool(self.data.info.connected) or self.local_talking
+
+    @property
+    def transport(self) -> str:
+        """How the appliance is being reached right now."""
+        if self.local_talking:
+            return "local"
+        return "cloud" if self.data.info.connected else "offline"
+
+    @callback
+    def local_state_changed(self) -> None:
+        """The LAN link went up or down."""
+        self._async_track_connectivity()
+        self.async_update_listeners()
 
     @callback
     def async_add_listener(
@@ -209,7 +244,7 @@ class HomeConnectApplianceCoordinator(
         """
         info = self.data.info
         issue_id = OFFLINE_ISSUE_ID.format(ha_id=info.ha_id)
-        if info.connected:
+        if self.reachable:
             if self.data.offline_since is not None:
                 self.data.offline_since = None
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)
@@ -236,7 +271,18 @@ class HomeConnectApplianceCoordinator(
             )
 
     async def _async_update_data(self) -> HomeConnectApplianceData:
-        """Refresh all dishwasher state from the API."""
+        """Refresh from the cloud; tolerate a cloud failure while on the LAN."""
+        try:
+            return await self._async_update_from_cloud()
+        except UpdateFailed as err:
+            if not self.local_talking:
+                raise
+            _LOGGER.debug("cloud refresh failed, staying on the LAN: %s", err)
+            self._async_track_connectivity()
+            return self.data
+
+    async def _async_update_from_cloud(self) -> HomeConnectApplianceData:
+        """Refresh all dishwasher state from the cloud API."""
         ha_id = self.data.info.ha_id
 
         try:
@@ -334,8 +380,10 @@ class HomeConnectApplianceCoordinator(
                 self.data.info.ha_id, program_key=program_key
             )
         except HomeConnectError as err:
+            # Keep what we had: wiping it would make every option entity
+            # unavailable just because the cloud is down.
             _LOGGER.debug("Cannot fetch options for %s: %s", program_key, err)
-            return {}
+            return self.data.options
         return {opt.key: opt for opt in program.options or []}
 
     async def async_apply_event_message(self, message: EventMessage) -> None:
@@ -499,6 +547,58 @@ class HomeConnectRuntimeData:
         self.global_listeners: dict[int, GlobalListener] = {}
         self._next_listener_id = 0
         self._event_task: asyncio.Task | None = None
+        self._local_store: Store[dict[str, Any]] = Store(
+            hass, LOCAL_STORE_VERSION, f"{DOMAIN}.{entry.entry_id}.local"
+        )
+        self._finder: Finder | None = None
+        self.local_stored: dict[str, Any] = {}
+
+    async def async_setup_local(self) -> None:
+        """Start LAN connections for every appliance we hold a key for."""
+        self.local_stored = await self._local_store.async_load() or {}
+        knowns = {
+            ha_id: known
+            for ha_id, stored in self.local_stored.items()
+            if ha_id in self.appliance_coordinators
+            and (known := Known.from_stored(stored)) is not None
+        }
+        if not knowns:
+            return
+        self._finder = Finder(self.hass, self._on_found)
+        try:
+            await self._finder.start()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("mDNS discovery unavailable: %s", err)
+        identifier = f"ha-{self.entry.entry_id[:8]}"
+        for ha_id, known in knowns.items():
+            coordinator = self.appliance_coordinators[ha_id]
+            coordinator.local = LocalBridge(
+                self.hass,
+                coordinator,
+                known,
+                self._finder,
+                on_moved=self._save_local,
+                identifier=identifier,
+            )
+            coordinator.local.start()
+
+    @callback
+    def _on_found(self) -> None:
+        for coordinator in self.appliance_coordinators.values():
+            if coordinator.local is not None:
+                coordinator.local.found()
+
+    @callback
+    def _save_local(self) -> None:
+        for ha_id, coordinator in self.appliance_coordinators.items():
+            if coordinator.local is not None:
+                self.local_stored[ha_id] = coordinator.local.known.as_stored()
+        self._local_store.async_delay_save(lambda: self.local_stored, 5)
+
+    async def async_store_local(self, stored: dict[str, Any]) -> None:
+        """Persist freshly fetched LAN credentials (from the options flow)."""
+        self.local_stored = stored
+        await self._local_store.async_save(stored)
 
     async def setup_appliance_coordinators(self) -> None:
         """Discover dishwashers and create per-appliance coordinators."""
@@ -568,6 +668,13 @@ class HomeConnectRuntimeData:
 
     async def async_shutdown(self) -> None:
         """Cancel the SSE task on unload and wait for it to finish."""
+        for coordinator in self.appliance_coordinators.values():
+            if coordinator.local is not None:
+                await coordinator.local.stop()
+                coordinator.local = None
+        if self._finder is not None:
+            await self._finder.stop()
+            self._finder = None
         if self._event_task and not self._event_task.done():
             self._event_task.cancel()
             with contextlib.suppress(asyncio.CancelledError, Exception):

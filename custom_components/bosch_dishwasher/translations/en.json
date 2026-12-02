@@ -31,7 +31,19 @@
       "local_control": {"name": "Local control"},
       "salt_nearly_empty": {"name": "Salt nearly empty"},
       "rinse_aid_nearly_empty": {"name": "Rinse aid nearly empty"},
-      "connected": {"name": "Connected"}
+      "connected": {"name": "Connected"},
+      "aqua_stop": {"name": "Aqua-Stop"},
+      "low_water_pressure": {"name": "Low water pressure"},
+      "salt_lack": {"name": "Salt empty"},
+      "rinse_aid_lack": {"name": "Rinse aid empty"},
+      "check_filter": {"name": "Check filter"},
+      "drain_pump_blocked": {"name": "Drain pump blocked"},
+      "draining_not_possible": {"name": "Draining not possible"},
+      "waterheater_calcified": {"name": "Water heater calcified"},
+      "internal_error": {"name": "Internal error"},
+      "machine_care_reminder": {"name": "Machine care due"},
+      "machine_care_filter_reminder": {"name": "Machine care and filter cleaning due"},
+      "filter_cleaning_reminder": {"name": "Filter cleaning due"}
     },
     "button": {
       "open_door": {"name": "Open door"},
@@ -148,7 +160,20 @@
       },
       "start_in_relative": {"name": "Scheduled start"},
       "energy_forecast": {"name": "Energy forecast"},
-      "water_forecast": {"name": "Water forecast"}
+      "water_forecast": {"name": "Water forecast"},
+      "transport": {
+        "name": "Connection",
+        "state": {
+          "local": "Local network",
+          "cloud": "Cloud",
+          "offline": "Offline"
+        }
+      },
+      "machine_care_remaining_runs": {
+        "name": "Machine care in",
+        "unit_of_measurement": "runs"
+      },
+      "programs_started": {"name": "Programs started"}
     },
     "switch": {
       "power": {"name": "Power"},
@@ -184,6 +209,27 @@
     "appliance_offline": {
       "title": "{name} is offline",
       "description": "The dishwasher has not been reachable through Home Connect since {since}. It has probably dropped off Wi-Fi: reconnect it from its Home Connect button or power-cycle it."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "LAN connection",
+        "menu_options": {
+          "local_login": "Connect on the local network",
+          "local_remove": "Disconnect the local network (cloud only)"
+        }
+      },
+      "local_login": {
+        "title": "Connect on the local network",
+        "description": "This signs in to your **Home Connect app** account once, to download the key the dishwasher is reached with on your network.\n\n1. Open [this sign-in page]({url}) and log in with the account the app uses.\n2. The browser ends on a Home Connect page (it may show a QR code). Ignore it and copy the **whole address** from the address bar.\n3. Paste it below.\n\nAfter that the dishwasher is controlled directly over your LAN; the cloud stays as a fallback.",
+        "data": {"answer": "Address from the address bar"}
+      }
+    },
+    "error": {
+      "local_auth": "Home Connect refused the sign in. Open the page again and paste the new address (each one works once).",
+      "local_fetch": "Signed in, but the dishwasher's key could not be downloaded. Try again later.",
+      "local_no_key": "The account holds no LAN key for this dishwasher."
     }
   }
 }

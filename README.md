@@ -38,6 +38,25 @@ Short version:
 
 The Lovelace card is registered automatically — no `www/` copy, no resource registration.
 
+## Local connection (LAN)
+
+Since v2.0 the dishwasher can be reached **directly on your network**, with the cloud kept as a fallback:
+
+1. *Settings → Devices & services → Bosch Dishwasher → Configure → Connect on the local network*.
+2. Open the sign-in link and log in with the account the **Home Connect app** uses (the page has a captcha, so this step happens in your browser).
+3. The browser ends on a Home Connect page (it may show a QR code). Copy the **whole address** from the address bar and paste it into the form.
+
+That downloads, once, the key the dishwasher is reached with and its description file. From then on:
+
+- state arrives pushed from the appliance itself, and commands go to it directly — no cloud round trip, no daily request quota;
+- if the LAN link drops, commands fall back to the cloud automatically;
+- extra readings the cloud API does not expose appear: maintenance reminders, Aqua-Stop, salt / rinse-aid empty, filter checks, machine-care countdown, total programs started;
+- a **Connection** sensor says whether it is being reached on the LAN, via the cloud, or not at all.
+
+The appliance is found via mDNS (`_homeconnect._tcp`), so its IP may change freely. *Disconnect the local network* in the same menu goes back to cloud only.
+
+The LAN protocol code (`local/hcp.py`, `local/iddf.py`, and parts of `local/auth.py`, `account.py`, `finder.py`) comes from [Home Connect NG](https://github.com/renaudallard/homeassistant_homeconnect) by Renaud Allard, BSD 2-Clause — see `custom_components/bosch_dishwasher/local/LICENSE-NG.txt`.
+
 ## Adding the card
 
 Edit a dashboard → **Add card** → search for **Bosch Dishwasher Card**. The GUI editor shows a device picker with every dishwasher the integration discovered. Pick one. Done.
@@ -91,6 +110,10 @@ All entity labels are translated via `translation_key` so language follows your 
 | `button` | `resume_program` | Resume a paused cycle |
 | `button` | `start_program` | Start the selected program with the current option switches and the start delay (needs remote start allowed on the appliance) |
 | `button` | `stop_program` | Stop / cancel the current cycle |
+| `sensor` | `transport` | `local` / `cloud` / `offline` |
+| `sensor` | `machine_care_remaining_runs` | Runs left until machine care (LAN only) |
+| `sensor` | `programs_started` | Total programs started (LAN only) |
+| `binary_sensor` | `aqua_stop`, `salt_lack`, `rinse_aid_lack`, `check_filter`, `drain_pump_blocked`, `draining_not_possible`, `waterheater_calcified`, `low_water_pressure`, `internal_error`, `machine_care_reminder`, `machine_care_filter_reminder`, `filter_cleaning_reminder` | Problems and reminders (LAN only; created when the dishwasher describes them) |
 
 If the dishwasher stays unreachable for 2 hours, a repair issue is raised under *Settings → Repairs*; it clears itself when the appliance reconnects.
 

@@ -38,6 +38,34 @@ class HomeConnectSensorEntityDescription(SensorEntityDescription):
     """Describe a Home Connect sensor."""
 
     appliance_status: bool = False
+    raw: bool = False
+
+
+TRANSPORT_SENSOR = HomeConnectSensorEntityDescription(
+    key="transport",
+    translation_key="transport",
+    device_class=SensorDeviceClass.ENUM,
+    options=["local", "cloud", "offline"],
+    icon="mdi:lan-connect",
+)
+
+# Readings the appliance only reports on the LAN (created when described).
+RAW_SENSORS: tuple[HomeConnectSensorEntityDescription, ...] = (
+    HomeConnectSensorEntityDescription(
+        key="Dishcare.Dishwasher.Status.MachineCareReminder.RemainingProgramRuns",
+        translation_key="machine_care_remaining_runs",
+        icon="mdi:wrench-clock",
+        state_class=SensorStateClass.MEASUREMENT,
+        raw=True,
+    ),
+    HomeConnectSensorEntityDescription(
+        key="BSH.Common.Status.Program.All.Count.Started",
+        translation_key="programs_started",
+        icon="mdi:counter",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        raw=True,
+    ),
+)
 
 
 OPERATION_STATE_OPTIONS = [
@@ -121,7 +149,18 @@ def _get_entities(
     coordinator: HomeConnectApplianceCoordinator,
 ) -> list[HomeConnectEntity]:
     """Build the sensor list for a single dishwasher."""
-    return [HomeConnectSensor(coordinator, desc) for desc in SENSOR_DESCRIPTIONS]
+    entities: list[HomeConnectEntity] = [
+        HomeConnectSensor(coordinator, desc) for desc in SENSOR_DESCRIPTIONS
+    ]
+    entities.append(HomeConnectTransportSensor(coordinator, TRANSPORT_SENSOR))
+    if coordinator.local is not None:
+        described = {e.key for e in coordinator.local.known.entries.values()}
+        entities.extend(
+            HomeConnectSensor(coordinator, desc)
+            for desc in RAW_SENSORS
+            if desc.key in described
+        )
+    return entities
 
 
 async def async_setup_entry(
@@ -142,6 +181,11 @@ class HomeConnectSensor(HomeConnectEntity, SensorEntity):
         """Recompute native value from coordinator state."""
         desc = self.entity_description
         key = desc.key
+
+        if desc.raw:
+            value = self.appliance.raw.get(key)
+            self._attr_native_value = value if isinstance(value, (int, float)) else None
+            return
 
         if desc.appliance_status:
             status_key = StatusKey(key)
@@ -228,3 +272,16 @@ class HomeConnectSensor(HomeConnectEntity, SensorEntity):
         if raw == BSH_EVENT_STATE_OFF:
             return "off"
         return None
+
+
+class HomeConnectTransportSensor(HomeConnectEntity, SensorEntity):
+    """Whether the dishwasher is being reached on the LAN or via the cloud."""
+
+    @property
+    def available(self) -> bool:
+        """Always available: "offline" is a valid answer."""
+        return True
+
+    def update_native_value(self) -> None:
+        """Mirror the coordinator's current transport."""
+        self._attr_native_value = self.coordinator.transport

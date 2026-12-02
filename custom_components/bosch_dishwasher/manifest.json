@@ -3,7 +3,7 @@
   "name": "Bosch Dishwasher",
   "codeowners": ["@iskael"],
   "config_flow": true,
-  "dependencies": ["application_credentials", "http"],
+  "dependencies": ["application_credentials", "http", "zeroconf"],
   "dhcp": [
     {"hostname": "balay-*", "macaddress": "68A40E*"},
     {"hostname": "bosch-*", "macaddress": "68A40E*"},
@@ -12,10 +12,10 @@
   ],
   "documentation": "https://github.com/iskael/bosch-dishwasher",
   "integration_type": "hub",
-  "iot_class": "cloud_push",
+  "iot_class": "local_push",
   "issue_tracker": "https://github.com/iskael/bosch-dishwasher/issues",
   "loggers": ["aiohomeconnect"],
   "quality_scale": "bronze",
-  "requirements": ["aiohomeconnect==0.36.0"],
-  "version": "1.2.0"
+  "requirements": ["aiohomeconnect>=0.36.0"],
+  "version": "2.0.0"
 }

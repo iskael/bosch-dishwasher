@@ -49,6 +49,15 @@ const I18N = {
     why_program: 'Pick a program',
     why_offline: 'Dishwasher offline',
     cancel_delay: '⏹ CANCEL',
+    link: 'Link',
+    link_local: 'Local',
+    link_cloud: 'Cloud',
+    link_offline: 'Offline',
+    care: 'Machine care',
+    care_in: 'in {n} runs',
+    care_due: '⚠ Due now',
+    problems: 'Check',
+    washes: 'Washes',
   },
   es: {
     controls: 'CONTROLES',
@@ -97,6 +106,15 @@ const I18N = {
     why_program: 'Elige un programa',
     why_offline: 'Lavavajillas desconectado',
     cancel_delay: '⏹ CANCELAR',
+    link: 'Conexión',
+    link_local: 'Local',
+    link_cloud: 'Nube',
+    link_offline: 'Sin conexión',
+    care: 'Cuidado máquina',
+    care_in: 'en {n} lavados',
+    care_due: '⚠ Ahora',
+    problems: 'Revisar',
+    washes: 'Lavados',
   },
 };
 
@@ -112,6 +130,17 @@ const SENSOR_DEFS = [
   { key: 'connected',     icon: '🔗', labelKey: 'connected' },
   { key: 'energy_forecast', icon: '⚡', labelKey: 'energy'  },
   { key: 'water_forecast',  icon: '🚰', labelKey: 'water'   },
+  { key: 'transport',       icon: '🏠', labelKey: 'link'    },
+  { key: 'machine_care',    icon: '🛠', labelKey: 'care'    },
+  { key: 'programs_started',icon: '🔢', labelKey: 'washes'  },
+  { key: 'problems',        icon: '⚠', labelKey: 'problems' },
+];
+
+// LAN-only problem / reminder binary sensors (translation_key → shown when on).
+const PROBLEM_KEYS = [
+  'aqua_stop', 'low_water_pressure', 'salt_lack', 'rinse_aid_lack', 'check_filter',
+  'drain_pump_blocked', 'draining_not_possible', 'waterheater_calcified', 'internal_error',
+  'machine_care_reminder', 'machine_care_filter_reminder', 'filter_cleaning_reminder',
 ];
 
 // All controls that can appear in the controls section.
@@ -188,6 +217,9 @@ const CAPABILITIES = {
   energy_forecast:     { domain: 'sensor',        translationKey: 'energy_forecast'        },
   water_forecast:      { domain: 'sensor',        translationKey: 'water_forecast'         },
   remote_start:        { domain: 'binary_sensor', translationKey: 'remote_control_start_allowed' },
+  transport:           { domain: 'sensor',        translationKey: 'transport'              },
+  machine_care:        { domain: 'sensor',        translationKey: 'machine_care_remaining_runs' },
+  programs_started:    { domain: 'sensor',        translationKey: 'programs_started'       },
 };
 
 class BoschDishwasherCard extends LitElement {
@@ -269,8 +301,21 @@ class BoschDishwasherCard extends LitElement {
     this.hass.callService(id.split('.')[0], service, { entity_id: id, ...data });
   }
 
+  // LAN-only problem sensors of this device that are currently on.
+  _problemEntities() {
+    if (!this.config.device || !this.hass?.entities) return [];
+    return Object.values(this.hass.entities).filter(e =>
+      e.device_id === this.config.device &&
+      e.platform === 'bosch_dishwasher' &&
+      e.entity_id?.startsWith('binary_sensor.') &&
+      PROBLEM_KEYS.includes(e.translation_key));
+  }
+
   _watchedEntities() {
-    return Object.keys(CAPABILITIES).map(c => this._entityId(c)).filter(Boolean);
+    return [
+      ...Object.keys(CAPABILITIES).map(c => this._entityId(c)).filter(Boolean),
+      ...this._problemEntities().map(e => e.entity_id),
+    ];
   }
 
   shouldUpdate(changedProps) {
@@ -447,6 +492,51 @@ class BoschDishwasherCard extends LitElement {
             <span class="sensor-icon">${def.icon}</span>
             <span class="sensor-label">${this._t(def.labelKey)} <small>${this._t('forecast_hint')}</small></span>
             <span class="sensor-value">${Math.round(Number(v))}%</span>
+          </div>`;
+      }
+      case 'transport': {
+        const t = this._state('transport');
+        if (t === 'unavailable' || t === 'unknown') return html``;
+        const label = t === 'local' ? this._t('link_local') : t === 'cloud' ? this._t('link_cloud') : this._t('link_offline');
+        return html`
+          <div class="sensor ${t === 'offline' ? 'warn' : ''}">
+            <span class="sensor-icon">${t === 'local' ? '🏠' : t === 'cloud' ? '☁' : '⛔'}</span>
+            <span class="sensor-label">${this._t(def.labelKey)}</span>
+            <span class="sensor-value">${label}</span>
+          </div>`;
+      }
+      case 'machine_care': {
+        const n = parseInt(this._state('machine_care'), 10);
+        if (Number.isNaN(n)) return html``;
+        const due = n <= 0;
+        return html`
+          <div class="sensor ${due ? 'warn' : ''}">
+            <span class="sensor-icon">${def.icon}</span>
+            <span class="sensor-label">${this._t(def.labelKey)}</span>
+            <span class="sensor-value">${due ? this._t('care_due') : this._t('care_in').replace('{n}', n)}</span>
+          </div>`;
+      }
+      case 'programs_started': {
+        const n = parseInt(this._state('programs_started'), 10);
+        if (Number.isNaN(n)) return html``;
+        return html`
+          <div class="sensor">
+            <span class="sensor-icon">${def.icon}</span>
+            <span class="sensor-label">${this._t(def.labelKey)}</span>
+            <span class="sensor-value">${n}</span>
+          </div>`;
+      }
+      case 'problems': {
+        const on = this._problemEntities()
+          .map(e => this.hass.states[e.entity_id])
+          .filter(st => st?.state === 'on');
+        if (on.length === 0) return html``;
+        const names = on.map(st => (st.attributes.friendly_name ?? '').replace(/^.*?(Lavaplatos|Lavavajillas|Dishwasher)\s*/i, '')).join(', ');
+        return html`
+          <div class="sensor warn wide-tile">
+            <span class="sensor-icon">${def.icon}</span>
+            <span class="sensor-label">${this._t(def.labelKey)}</span>
+            <span class="sensor-value">${names}</span>
           </div>`;
       }
       default: return html``;
@@ -764,6 +854,7 @@ class BoschDishwasherCard extends LitElement {
     .chip.active { background: #00b4d820; border-color: #00b4d860; color: #00b4d8; }
     .hint { color: #f59e0b; font-size: 11px; margin: -2px 0 6px; }
     .sensor-label small { color: #444c56; font-size: 9px; }
+    .sensor.wide-tile { grid-column: 1 / -1; }
     .ctrl-select {
       flex: 2; background: #21262d; border: 1px solid #30363d; border-radius: 6px;
       color: #00b4d8; font-size: 11px; padding: 6px 8px; cursor: pointer; outline: none;

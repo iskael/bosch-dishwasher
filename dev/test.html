@@ -61,6 +61,11 @@
     ['sensor',        'water_forecast',         'water_forecast'],
     ['binary_sensor', 'remote_start',           'remote_control_start_allowed'],
     ['binary_sensor', 'connected',              'connected'],
+    ['sensor',        'transport',              'transport'],
+    ['sensor',        'machine_care_runs',      'machine_care_remaining_runs'],
+    ['sensor',        'programs_started',       'programs_started'],
+    ['binary_sensor', 'salt_lack',              'salt_lack'],
+    ['binary_sensor', 'check_filter',           'check_filter'],
   ];
 
   const DEVICE_ID_MAIN = 'dev_lavavajillas_main';
@@ -92,6 +97,11 @@
     'sensor.lavavajillas_water_forecast':         { state: '65', attributes: {} },
     'binary_sensor.lavavajillas_remote_start':    { state: 'on', attributes: {} },
     'binary_sensor.lavavajillas_connected':       { state: 'on', attributes: {} },
+    'sensor.lavavajillas_transport':              { state: 'local', attributes: {} },
+    'sensor.lavavajillas_machine_care_runs':      { state: '11', attributes: {} },
+    'sensor.lavavajillas_programs_started':       { state: '217', attributes: {} },
+    'binary_sensor.lavavajillas_salt_lack':       { state: 'off', attributes: { friendly_name: 'Lavavajillas Sin sal' } },
+    'binary_sensor.lavavajillas_check_filter':    { state: 'off', attributes: { friendly_name: 'Lavavajillas Revisar filtro' } },
   };
 
   const SCENARIOS = {
@@ -135,6 +145,9 @@
       'binary_sensor.lavavajillas_salt_nearly_empty':       { state: 'on' },
       'binary_sensor.lavavajillas_rinse_aid_nearly_empty':  { state: 'on' },
       'sensor.lavavajillas_door':                           { state: 'Open' },
+      'binary_sensor.lavavajillas_salt_lack':               { state: 'on' },
+      'binary_sensor.lavavajillas_check_filter':            { state: 'on' },
+      'sensor.lavavajillas_transport':                      { state: 'cloud' },
     },
   };
 

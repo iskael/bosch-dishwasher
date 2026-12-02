@@ -27,7 +27,25 @@ from .entity import HomeConnectEntity
 class HomeConnectBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describe a Home Connect binary sensor."""
 
-    source: str  # "status" | "event" | "connected"
+    source: str  # "status" | "event" | "connected" | "raw"
+
+
+# Problems and maintenance reminders the appliance only reports on the LAN.
+# Created only when the dishwasher's description file lists the key.
+RAW_EVENT_SENSORS: tuple[tuple[str, str, BinarySensorDeviceClass | None], ...] = (
+    ("BSH.Common.Event.AquaStopOccured", "aqua_stop", BinarySensorDeviceClass.PROBLEM),
+    ("BSH.Common.Event.LowWaterPressure", "low_water_pressure", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.SaltLack", "salt_lack", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.RinseAidLack", "rinse_aid_lack", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.CheckFilterSystem", "check_filter", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.DrainPumpBlocked", "drain_pump_blocked", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.DrainingNotPossible", "draining_not_possible", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.WaterheaterCalcified", "waterheater_calcified", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.InternalError", "internal_error", BinarySensorDeviceClass.PROBLEM),
+    ("Dishcare.Dishwasher.Event.MachineCareReminder", "machine_care_reminder", None),
+    ("Dishcare.Dishwasher.Event.MachineCareAndFilterCleaningReminder", "machine_care_filter_reminder", None),
+    ("Dishcare.Dishwasher.Event.SmartFilterCleaningReminder", "filter_cleaning_reminder", None),
+)
 
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[HomeConnectBinarySensorEntityDescription, ...] = (
@@ -71,10 +89,26 @@ def _get_entities(
     coordinator: HomeConnectApplianceCoordinator,
 ) -> list[HomeConnectEntity]:
     """Build binary sensors for a single dishwasher."""
-    return [
+    entities: list[HomeConnectEntity] = [
         HomeConnectBinarySensor(coordinator, desc)
         for desc in BINARY_SENSOR_DESCRIPTIONS
     ]
+    if coordinator.local is not None:
+        described = {e.key for e in coordinator.local.known.entries.values()}
+        entities.extend(
+            HomeConnectBinarySensor(
+                coordinator,
+                HomeConnectBinarySensorEntityDescription(
+                    key=key,
+                    translation_key=tkey,
+                    device_class=device_class,
+                    source="raw",
+                ),
+            )
+            for key, tkey, device_class in RAW_EVENT_SENSORS
+            if key in described
+        )
+    return entities
 
 
 async def async_setup_entry(
@@ -103,7 +137,14 @@ class HomeConnectBinarySensor(HomeConnectEntity, BinarySensorEntity):
         desc = self.entity_description
 
         if desc.source == "connected":
-            self._attr_is_on = self.appliance.info.connected
+            self._attr_is_on = self.coordinator.reachable
+            return
+
+        if desc.source == "raw":
+            self._attr_is_on = self.appliance.raw.get(desc.key) in (
+                BSH_EVENT_STATE_PRESENT,
+                BSH_EVENT_STATE_CONFIRMED,
+            )
             return
 
         if desc.source == "status":

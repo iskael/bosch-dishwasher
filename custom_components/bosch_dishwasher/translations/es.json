@@ -31,7 +31,19 @@
       "local_control": {"name": "Control local"},
       "salt_nearly_empty": {"name": "Sal casi vacía"},
       "rinse_aid_nearly_empty": {"name": "Abrillantador casi vacío"},
-      "connected": {"name": "Conectado"}
+      "connected": {"name": "Conectado"},
+      "aqua_stop": {"name": "Aqua-Stop"},
+      "low_water_pressure": {"name": "Presión de agua baja"},
+      "salt_lack": {"name": "Sin sal"},
+      "rinse_aid_lack": {"name": "Sin abrillantador"},
+      "check_filter": {"name": "Revisar filtro"},
+      "drain_pump_blocked": {"name": "Bomba de desagüe bloqueada"},
+      "draining_not_possible": {"name": "No puede desaguar"},
+      "waterheater_calcified": {"name": "Calentador con cal"},
+      "internal_error": {"name": "Error interno"},
+      "machine_care_reminder": {"name": "Toca cuidado de la máquina"},
+      "machine_care_filter_reminder": {"name": "Toca cuidado de la máquina y limpiar filtro"},
+      "filter_cleaning_reminder": {"name": "Toca limpiar el filtro"}
     },
     "button": {
       "open_door": {"name": "Abrir puerta"},
@@ -148,7 +160,20 @@
       },
       "start_in_relative": {"name": "Inicio programado"},
       "energy_forecast": {"name": "Consumo de energía previsto"},
-      "water_forecast": {"name": "Consumo de agua previsto"}
+      "water_forecast": {"name": "Consumo de agua previsto"},
+      "transport": {
+        "name": "Conexión",
+        "state": {
+          "local": "Red local",
+          "cloud": "Nube",
+          "offline": "Desconectado"
+        }
+      },
+      "machine_care_remaining_runs": {
+        "name": "Cuidado de la máquina en",
+        "unit_of_measurement": "lavados"
+      },
+      "programs_started": {"name": "Programas iniciados"}
     },
     "switch": {
       "power": {"name": "Encendido"},
@@ -184,6 +209,27 @@
     "appliance_offline": {
       "title": "{name} está desconectado",
       "description": "El lavavajillas no responde por Home Connect desde {since}. Lo más probable es que se haya caído del WiFi: reconéctalo con su botón Home Connect o desenchúfalo y vuelve a enchufarlo."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Conexión local",
+        "menu_options": {
+          "local_login": "Conectar por la red local",
+          "local_remove": "Desconectar la red local (solo nube)"
+        }
+      },
+      "local_login": {
+        "title": "Conectar por la red local",
+        "description": "Esto inicia sesión una sola vez en tu cuenta de la **app Home Connect**, para descargar la clave con la que se habla con el lavavajillas en tu red.\n\n1. Abre [esta página de inicio de sesión]({url}) y entra con la cuenta de la app.\n2. El navegador termina en una página de Home Connect (puede mostrar un código QR). No la uses: copia la **dirección completa** de la barra del navegador.\n3. Pégala abajo.\n\nDesde entonces el lavavajillas se controla directo por tu red; la nube queda de respaldo.",
+        "data": {"answer": "Dirección de la barra del navegador"}
+      }
+    },
+    "error": {
+      "local_auth": "Home Connect rechazó el inicio de sesión. Abre la página de nuevo y pega la dirección nueva (cada una sirve una sola vez).",
+      "local_fetch": "Se inició sesión, pero no se pudo descargar la clave del lavavajillas. Prueba más tarde.",
+      "local_no_key": "La cuenta no tiene clave local para este lavavajillas."
     }
   }
 }

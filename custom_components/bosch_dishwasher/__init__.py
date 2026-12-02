@@ -37,7 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 _CARD_REGISTERED_KEY = f"{DOMAIN}_card_registered"
 
 # Matches manifest.json version — bump together.
-_CARD_VERSION = "1.2.0"
+_CARD_VERSION = "2.0.0"
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -89,6 +89,8 @@ async def async_setup_entry(
     # every option switch end up missing from the device.
     for coordinator in runtime.appliance_coordinators.values():
         await coordinator.async_config_entry_first_refresh()
+
+    await runtime.async_setup_local()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
