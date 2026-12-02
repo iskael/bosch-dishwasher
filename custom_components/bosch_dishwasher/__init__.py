@@ -8,6 +8,7 @@ import os
 import aiohttp
 from aiohomeconnect.client import Client as HomeConnectClient
 
+from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import Event, HomeAssistant
@@ -26,7 +27,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from .api import AsyncConfigEntryAuth
-from .const import CARD_URL, DOMAIN, PLATFORMS
+from .const import CARD_URL, DOMAIN, ICONS_URL, PLATFORMS
 from .coordinator import (
     BoschDishwasherConfigEntry,
     HomeConnectRuntimeData,
@@ -37,7 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 _CARD_REGISTERED_KEY = f"{DOMAIN}_card_registered"
 
 # Matches manifest.json version — bump together.
-_CARD_VERSION = "3.1.0"
+_CARD_VERSION = "3.2.0"
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -113,6 +114,20 @@ async def _async_register_frontend_card(hass: HomeAssistant) -> None:
     """Register the static path that serves the Lovelace card bundle."""
     if hass.data.get(_CARD_REGISTERED_KEY):
         return
+
+    # The "bdw:" icon set: a tiny module the frontend loads on every page, so
+    # the icon can be used in the sidebar and on entities, not only in cards.
+    icons_path = hass.config.path(
+        f"custom_components/{DOMAIN}/www/bosch-dishwasher-icons.js"
+    )
+    if os.path.exists(icons_path):
+        try:
+            await hass.http.async_register_static_paths(
+                [StaticPathConfig(ICONS_URL, icons_path, cache_headers=False)]
+            )
+        except (RuntimeError, ValueError) as err:
+            _LOGGER.debug("Static path for icons already registered: %s", err)
+        add_extra_js_url(hass, f"{ICONS_URL}?v={_CARD_VERSION}")
 
     card_path = hass.config.path(
         f"custom_components/{DOMAIN}/www/bosch-dishwasher-card.js"

@@ -1,6 +1,6 @@
 # Bosch Dishwasher
 
-**English** | [Español](README.es.md) | [Deutsch](README.de.md)
+**English** | [Español](README.es.md) | [Deutsch](README.de.md) | [Português](README.pt.md)
 
 A self-contained Home Assistant integration **and** Lovelace card for Bosch / Siemens / Neff / Balay dishwashers — over the Home Connect cloud API and, optionally, **directly on your local network**. One install, one device per dishwasher, and a dashboard card with no manual entity wiring.
 
@@ -17,7 +17,7 @@ This integration **does not depend on** Home Assistant's core `home_connect` com
 - A Lovelace card auto-registered as `custom:bosch-dishwasher-card` with a GUI device-picker editor — no entity-id typing
 - Optional local (LAN) connection with automatic cloud fallback, plus maintenance data the cloud never exposes
 - Start now or delayed, a *finished / aborted* event for automations, and a repair notice when the dishwasher drops off Wi-Fi
-- English, Spanish, German and Italian
+- English, Spanish, German, Portuguese and Italian
 - DHCP discovery: HA auto-prompts you to configure the integration when a Bosch / Siemens / Neff / Balay appliance appears on your network
 
 ## Prerequisites
@@ -77,6 +77,10 @@ hide: [child_lock]                          # optional: parts NOT to show
 The card is built around a dial looking into the machine: the spray arm turns while it washes, the ring shows progress (or the countdown to a delayed start) and steam rises when it is done. The ring colour follows the state. Status chips, energy / water forecast, a one-slider delayed start, option toggles and a collapsible *Details* panel (forecasts, machine care, washes, remote start) sit around it. Animations respect *reduce motion*.
 
 `hide` accepts: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Anything not hidden is shown, so features added in later versions appear by themselves. Configs from v1/v2 (`sensors:` / `controls:` lists) keep working and are migrated the next time the card is edited.
+
+## Icon
+
+The integration adds its own icon set, so the dial can be used as an icon anywhere in Home Assistant — sidebar dashboards, entities, cards: `bdw:dishwasher`.
 
 ## Entities exposed by the integration
 

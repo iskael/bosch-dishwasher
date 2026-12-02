@@ -1,6 +1,6 @@
 # Bosch Dishwasher
 
-[English](README.md) | [Español](README.es.md) | **Deutsch**
+[English](README.md) | [Español](README.es.md) | **Deutsch** | [Português](README.pt.md)
 
 Eigenständige Home-Assistant-Integration **und** Lovelace-Karte für Geschirrspüler von Bosch / Siemens / Neff / Balay – über die Home-Connect-Cloud-API und optional **direkt im lokalen Netzwerk**. Eine Installation, ein Gerät pro Geschirrspüler und eine Dashboard-Karte, ohne Entitäten von Hand zuzuordnen.
 
@@ -17,7 +17,7 @@ Die Integration **hängt nicht** von der Home-Assistant-Komponente `home_connect
 - Eine Lovelace-Karte, die sich selbst als `custom:bosch-dishwasher-card` registriert, mit grafischem Editor und Geräteauswahl – keine Entitäts-IDs tippen
 - Optionale lokale Verbindung (LAN) mit automatischer Rückfallebene über die Cloud, dazu Wartungsdaten, die die Cloud nicht liefert
 - Sofort oder per Startzeitvorwahl starten, ein Ereignis *fertig / abgebrochen* für Automationen und ein Reparaturhinweis, wenn der Geschirrspüler das WLAN verliert
-- Deutsch, Englisch, Spanisch und Italienisch
+- Deutsch, Englisch, Spanisch, Portugiesisch und Italienisch
 
 ## Voraussetzungen
 
@@ -76,6 +76,10 @@ hide: [child_lock]                           # optional: Teile, die NICHT angeze
 Die Karte ist um ein Zifferblatt herum aufgebaut, das ins Innere der Maschine schaut: Der Sprüharm dreht sich beim Spülen, der Ring zeigt den Fortschritt (oder den Countdown einer Startzeitvorwahl), und wenn das Programm fertig ist, steigt Dampf auf. Die Farbe des Rings folgt dem Zustand. Darum herum liegen Statusanzeigen, die Energie-/Wasserprognose, die Startzeitvorwahl mit einem einzigen Schieberegler, die Optionen und ein ausklappbares Feld *Details* (Prognosen, Maschinenpflege, Spülgänge, Fernstart). Die Animationen respektieren *Bewegung reduzieren*.
 
 `hide` akzeptiert: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Alles, was nicht ausgeblendet ist, wird angezeigt – Neues aus späteren Versionen erscheint also von selbst. Konfigurationen aus v1/v2 (Listen `sensors:` / `controls:`) funktionieren weiter und werden beim nächsten Bearbeiten der Karte umgestellt.
+
+## Symbol
+
+Die Integration bringt einen eigenen Symbolsatz mit, das Zifferblatt lässt sich also überall in Home Assistant als Symbol verwenden – Dashboards in der Seitenleiste, Entitäten, Karten: `bdw:dishwasher`.
 
 ## Entitäten
 

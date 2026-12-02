@@ -1,0 +1,235 @@
+{
+  "application_credentials": {"description": "Crie sua aplicação de desenvolvedor no [Home Connect Developer Portal]({applications_url}) e cole aqui o **Client ID** e o **Client Secret**. A URI de redirecionamento da aplicação deve ser `{redirect_url}`."},
+  "config": {
+    "abort": {
+      "already_configured": "Esta conta Home Connect já está configurada.",
+      "wrong_account": "Autentique-se novamente com a mesma conta Home Connect."
+    },
+    "create_entry": {"default": "Autenticado com sucesso no Home Connect."},
+    "step": {
+      "reauth_confirm": {
+        "description": "A integração Bosch Dishwasher precisa autenticar novamente sua conta Home Connect.",
+        "title": "Autenticar novamente o Bosch Dishwasher"
+      }
+    }
+  },
+  "exceptions": {
+    "set_option": {"message": "Não foi possível definir a opção: {error}"},
+    "set_setting": {"message": "Não foi possível alterar a configuração: {error}"},
+    "set_power": {"message": "Não foi possível ligar/desligar: {error}"},
+    "select_program": {"message": "Não foi possível selecionar o programa: {error}"},
+    "press_command": {"message": "Não foi possível enviar o comando: {error}"},
+    "stop_program": {"message": "Não foi possível parar o programa: {error}"},
+    "unknown_program": {"message": "Programa de lava-louças desconhecido: {program}"},
+    "no_selected_program": {"message": "Selecione um programa antes de iniciar."},
+    "start_program": {"message": "Não foi possível iniciar o programa: {error}"}
+  },
+  "entity": {
+    "binary_sensor": {
+      "remote_control": {"name": "Controle remoto"},
+      "remote_control_start_allowed": {"name": "Início remoto"},
+      "local_control": {"name": "Controle no aparelho"},
+      "salt_nearly_empty": {"name": "Sal quase no fim"},
+      "rinse_aid_nearly_empty": {"name": "Abrilhantador quase no fim"},
+      "connected": {"name": "Conectado"},
+      "aqua_stop": {"name": "Aqua-Stop"},
+      "low_water_pressure": {"name": "Pressão de água baixa"},
+      "salt_lack": {"name": "Sem sal"},
+      "rinse_aid_lack": {"name": "Sem abrilhantador"},
+      "check_filter": {"name": "Verificar filtro"},
+      "drain_pump_blocked": {"name": "Bomba de drenagem bloqueada"},
+      "draining_not_possible": {"name": "Não é possível drenar"},
+      "waterheater_calcified": {"name": "Aquecedor com calcário"},
+      "internal_error": {"name": "Erro interno"},
+      "machine_care_reminder": {"name": "Hora do cuidado da máquina"},
+      "machine_care_filter_reminder": {"name": "Hora do cuidado da máquina e limpeza do filtro"},
+      "filter_cleaning_reminder": {"name": "Hora de limpar o filtro"}
+    },
+    "button": {
+      "open_door": {"name": "Abrir porta"},
+      "partly_open_door": {"name": "Entreabrir porta"},
+      "pause_program": {"name": "Pausar programa"},
+      "resume_program": {"name": "Retomar programa"},
+      "stop_program": {"name": "Parar programa"},
+      "start_program": {"name": "Iniciar programa"}
+    },
+    "select": {
+      "active_program": {
+        "name": "Programa em execução",
+        "state": {
+          "dishcare_dishwasher_program_auto_1": "Auto 1",
+          "dishcare_dishwasher_program_auto_2": "Auto 2",
+          "dishcare_dishwasher_program_auto_3": "Auto 3",
+          "dishcare_dishwasher_program_auto_half_load": "Auto meia carga",
+          "dishcare_dishwasher_program_eco_50": "Eco 50 °C",
+          "dishcare_dishwasher_program_express_sparkle_65": "Express brilho 65 °C",
+          "dishcare_dishwasher_program_glas_40": "Vidros 40 °C",
+          "dishcare_dishwasher_program_glass_care": "Cuidado com vidros",
+          "dishcare_dishwasher_program_intensiv_45": "Intensivo 45 °C",
+          "dishcare_dishwasher_program_intensiv_70": "Intensivo 70 °C",
+          "dishcare_dishwasher_program_intensiv_power": "Intensivo Power",
+          "dishcare_dishwasher_program_intensive_fixed_zone": "Zona intensiva fixa",
+          "dishcare_dishwasher_program_kurz_60": "Rápido 60 °C",
+          "dishcare_dishwasher_program_learning_dishwasher": "Inteligente",
+          "dishcare_dishwasher_program_machine_care": "Cuidado da máquina",
+          "dishcare_dishwasher_program_magic_daily": "Magic Daily",
+          "dishcare_dishwasher_program_maximum_cleaning": "Limpeza máxima",
+          "dishcare_dishwasher_program_mixed_load": "Carga mista",
+          "dishcare_dishwasher_program_night_wash": "Noturno",
+          "dishcare_dishwasher_program_normal_45": "Normal 45 °C",
+          "dishcare_dishwasher_program_normal_65": "Normal 65 °C",
+          "dishcare_dishwasher_program_pre_rinse": "Pré-lavagem",
+          "dishcare_dishwasher_program_quick_45": "Rápido 45 °C",
+          "dishcare_dishwasher_program_quick_65": "Rápido 65 °C",
+          "dishcare_dishwasher_program_steam_fresh": "Vapor fresco",
+          "dishcare_dishwasher_program_super_60": "Super 60 °C"
+        }
+      },
+      "selected_program": {
+        "name": "Programa selecionado",
+        "state": {
+          "dishcare_dishwasher_program_auto_1": "Auto 1",
+          "dishcare_dishwasher_program_auto_2": "Auto 2",
+          "dishcare_dishwasher_program_auto_3": "Auto 3",
+          "dishcare_dishwasher_program_auto_half_load": "Auto meia carga",
+          "dishcare_dishwasher_program_eco_50": "Eco 50 °C",
+          "dishcare_dishwasher_program_express_sparkle_65": "Express brilho 65 °C",
+          "dishcare_dishwasher_program_glas_40": "Vidros 40 °C",
+          "dishcare_dishwasher_program_glass_care": "Cuidado com vidros",
+          "dishcare_dishwasher_program_intensiv_45": "Intensivo 45 °C",
+          "dishcare_dishwasher_program_intensiv_70": "Intensivo 70 °C",
+          "dishcare_dishwasher_program_intensiv_power": "Intensivo Power",
+          "dishcare_dishwasher_program_intensive_fixed_zone": "Zona intensiva fixa",
+          "dishcare_dishwasher_program_kurz_60": "Rápido 60 °C",
+          "dishcare_dishwasher_program_learning_dishwasher": "Inteligente",
+          "dishcare_dishwasher_program_machine_care": "Cuidado da máquina",
+          "dishcare_dishwasher_program_magic_daily": "Magic Daily",
+          "dishcare_dishwasher_program_maximum_cleaning": "Limpeza máxima",
+          "dishcare_dishwasher_program_mixed_load": "Carga mista",
+          "dishcare_dishwasher_program_night_wash": "Noturno",
+          "dishcare_dishwasher_program_normal_45": "Normal 45 °C",
+          "dishcare_dishwasher_program_normal_65": "Normal 65 °C",
+          "dishcare_dishwasher_program_pre_rinse": "Pré-lavagem",
+          "dishcare_dishwasher_program_quick_45": "Rápido 45 °C",
+          "dishcare_dishwasher_program_quick_65": "Rápido 65 °C",
+          "dishcare_dishwasher_program_steam_fresh": "Vapor fresco",
+          "dishcare_dishwasher_program_super_60": "Super 60 °C"
+        }
+      }
+    },
+    "sensor": {
+      "operation_state": {
+        "name": "Estado",
+        "state": {
+          "inactive": "Inativo",
+          "ready": "Pronto",
+          "delayed_start": "Início programado",
+          "run": "Lavando",
+          "pause": "Pausado",
+          "action_required": "Ação necessária",
+          "finished": "Concluído",
+          "error": "Erro",
+          "aborting": "Cancelando"
+        }
+      },
+      "door_state": {
+        "name": "Porta",
+        "state": {
+          "open": "Aberta",
+          "closed": "Fechada",
+          "locked": "Travada"
+        }
+      },
+      "program_progress": {"name": "Progresso do programa"},
+      "remaining_program_time": {"name": "Tempo restante"},
+      "program_finished": {
+        "name": "Programa concluído",
+        "state": {
+          "off": "Desligado",
+          "present": "Ativo",
+          "confirmed": "Confirmado"
+        }
+      },
+      "program_aborted": {
+        "name": "Programa cancelado",
+        "state": {
+          "off": "Desligado",
+          "present": "Ativo",
+          "confirmed": "Confirmado"
+        }
+      },
+      "start_in_relative": {"name": "Início agendado"},
+      "energy_forecast": {"name": "Previsão de energia"},
+      "water_forecast": {"name": "Previsão de água"},
+      "transport": {
+        "name": "Conexão",
+        "state": {
+          "local": "Rede local",
+          "cloud": "Nuvem",
+          "offline": "Offline"
+        }
+      },
+      "machine_care_remaining_runs": {
+        "name": "Cuidado da máquina em",
+        "unit_of_measurement": "lavagens"
+      },
+      "programs_started": {"name": "Programas iniciados"}
+    },
+    "switch": {
+      "power": {"name": "Liga/desliga"},
+      "child_lock": {"name": "Trava infantil"},
+      "intensiv_zone": {"name": "Zona intensiva"},
+      "brilliance_dry": {"name": "Brilliance Dry"},
+      "vario_speed_plus": {"name": "VarioSpeed+"},
+      "silence_on_demand": {"name": "Silêncio sob demanda"},
+      "half_load": {"name": "Meia carga"},
+      "extra_dry": {"name": "Extra seco"},
+      "hygiene_plus": {"name": "Hygiene+"},
+      "eco_dry": {"name": "Eco seco"},
+      "zeolite_dry": {"name": "Secagem com zeólita"}
+    },
+    "number": {
+      "start_delay": {"name": "Atraso de início"}
+    },
+    "event": {
+      "program_event": {
+        "name": "Programa",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Concluído",
+              "aborted": "Cancelado"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "appliance_offline": {
+      "title": "{name} está offline",
+      "description": "A lava-louças não responde pelo Home Connect desde {since}. Provavelmente perdeu o Wi-Fi: reconecte-a pelo botão Home Connect ou desligue-a da tomada e ligue de novo."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Conexão local",
+        "menu_options": {
+          "local_login": "Conectar pela rede local",
+          "local_remove": "Desconectar a rede local (só nuvem)"
+        }
+      },
+      "local_login": {
+        "title": "Conectar pela rede local",
+        "description": "Isso faz login uma única vez na sua conta do **app Home Connect** para baixar a chave usada para falar com a lava-louças na sua rede.\n\n1. Abra [esta página de login]({url}) e entre com a conta do app.\n2. O navegador termina numa página do Home Connect (pode mostrar um QR code). Ignore-a e copie o **endereço completo** da barra de endereços.\n3. Cole-o abaixo.\n\nA partir daí a lava-louças é controlada diretamente pela sua rede local; a nuvem fica como reserva.",
+        "data": {"answer": "Endereço da barra de endereços"}
+      }
+    },
+    "error": {
+      "local_auth": "O Home Connect recusou o login. Abra a página de novo e cole o novo endereço (cada um vale uma única vez).",
+      "local_fetch": "Login feito, mas não foi possível baixar a chave da lava-louças. Tente mais tarde.",
+      "local_no_key": "A conta não tem chave local para esta lava-louças."
+    }
+  }
+}

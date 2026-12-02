@@ -22,6 +22,8 @@ API_DEFAULT_RETRY_AFTER = 60
 
 # Frontend card resource URL
 CARD_URL = "/api/bosch_dishwasher/card.js"
+# Icon set "bdw:" loaded on every frontend page (sidebar, entities, cards).
+ICONS_URL = "/api/bosch_dishwasher/icons.js"
 
 # BSH Common enum values
 BSH_POWER_ON = "BSH.Common.EnumType.PowerState.On"

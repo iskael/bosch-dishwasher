@@ -74,6 +74,23 @@ const I18N = {
     turbo: 'Schnell', silence: 'Leise', extra_dry: 'Extra trocken', half_load: 'Halbe Beladung', child_lock: 'Kindersicherung',
     power: 'Ein/Aus', check: 'Prüfen', pick_device: 'Öffne den Editor und wähle einen Bosch-Geschirrspüler.',
   },
+  pt: {
+    ready: 'Pronta', off: 'Desligada', running: 'Lavando', paused: 'Pausada', delayed: 'Aguardando o início',
+    finished: 'Concluído', aborting: 'Cancelando', error: 'Requer atenção', action_required: 'Requer atenção',
+    offline: 'Sem conexão', inactive: 'Desligada',
+    min_left: 'min restantes', h: 'h', ends_at: 'Termina às {t}', starts_at: 'Começa às {t}', starts_in: 'em {d}',
+    can_open: 'Já pode abrir', start_now: 'Iniciar agora', start_at: 'Iniciar às {t}', cancel: 'Cancelar início',
+    stop: 'Parar', program: 'Programa', delay: 'Início', now: 'agora',
+    door: 'Porta', door_open: 'Aberta', door_closed: 'Fechada', salt: 'Sal', rinse: 'Abrilhantador', low: 'Baixo', ok: 'OK',
+    link_local: 'Local', link_cloud: 'Nuvem', link_offline: 'Sem conexão',
+    details: 'Detalhes', energy: 'Energia', water: 'Água', expected: 'previsto para este programa',
+    care: 'Cuidado da máquina', care_in: 'em {n} lavagens', care_now: 'agora', washes: 'Lavagens', remote: 'Início remoto',
+    allowed: 'Permitido', not_allowed: 'Ative na lava-louças', link: 'Conexão',
+    why_door: 'Feche a porta para iniciar', why_remote: 'Ative o início remoto na lava-louças',
+    why_program: 'Escolha um programa', why_offline: 'A lava-louças está sem conexão',
+    turbo: 'Rápido', silence: 'Silêncio', extra_dry: 'Extra seco', half_load: 'Meia carga', child_lock: 'Trava infantil',
+    power: 'Liga/desliga', check: 'Verificar', pick_device: 'Abra o editor e escolha uma lava-louças Bosch.',
+  },
 };
 
 const PROGRAM_NAMES = {
@@ -92,9 +109,14 @@ const PROGRAM_NAMES = {
     kurz_60: 'Kurz 60°', quick_45: 'Schnell 45°', super_60: 'Super 60°', glas_40: 'Glas 40°',
     mixed_load: 'Gemischte Beladung', night_wash: 'Nachtspülen', pre_rinse: 'Vorspülen', machine_care: 'Maschinenpflege',
   },
+  pt: {
+    auto_2: 'Auto', eco_50: 'Eco 50°', intensiv_70: 'Intensivo 70°', intensiv_power: 'Intensivo Power',
+    kurz_60: 'Rápido 60°', quick_45: 'Rápido 45°', super_60: 'Super 60°', glas_40: 'Vidros 40°',
+    mixed_load: 'Carga mista', night_wash: 'Noturno', pre_rinse: 'Pré-lavagem', machine_care: 'Cuidado da máquina',
+  },
 };
 
-const LANGS = ['en', 'es', 'de'];
+const LANGS = ['en', 'es', 'de', 'pt'];
 function langOf(hass) {
   const l = (hass?.locale?.language ?? 'en').split('-')[0];
   return LANGS.includes(l) ? l : 'en';
@@ -146,12 +168,12 @@ const OPTION_TOGGLES = [
 
 // What the editor can hide. Anything not listed in `hide` is shown.
 const HIDEABLE = [
-  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores', de: 'Statusanzeigen' } },
-  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto', de: 'Energie-/Wasserprognose' } },
-  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido', de: 'Startzeitvorwahl' } },
-  { key: 'details',     label: { en: 'Details', es: 'Detalles', de: 'Details' } },
-  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido', de: 'Ein/Aus-Taste' } },
-  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label], de: I18N.de[o.label] } })),
+  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores', de: 'Statusanzeigen', pt: 'Indicadores' } },
+  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto', de: 'Energie-/Wasserprognose', pt: 'Consumo previsto' } },
+  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido', de: 'Startzeitvorwahl', pt: 'Início programado' } },
+  { key: 'details',     label: { en: 'Details', es: 'Detalles', de: 'Details', pt: 'Detalhes' } },
+  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido', de: 'Ein/Aus-Taste', pt: 'Botão liga/desliga' } },
+  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label], de: I18N.de[o.label], pt: I18N.pt[o.label] } })),
 ];
 const DEFAULT_HIDE = ['child_lock'];
 
@@ -536,7 +558,7 @@ class BoschDishwasherCard extends LitElement {
   render() {
     if (!this.hass || !this.config) return nothing;
     if (!this.config.device) {
-      return html`<ha-card><div class="empty"><ha-icon icon="mdi:dishwasher"></ha-icon><p>${this._t('pick_device')}</p></div></ha-card>`;
+      return html`<ha-card><div class="empty"><ha-icon icon="bdw:dishwasher"></ha-icon><p>${this._t('pick_device')}</p></div></ha-card>`;
     }
     const dev = this.hass.devices?.[this.config.device];
     const name = this.config.name ?? dev?.name_by_user ?? dev?.name ?? 'Dishwasher';
@@ -834,9 +856,9 @@ class BoschDishwasherCardEditor extends LitElement {
     if (!this.hass || !this._config) return nothing;
     const lang = this._lang();
     const L = {
-      device: { en: 'Dishwasher', es: 'Lavavajillas', de: 'Geschirrspüler' }[lang],
-      name: { en: 'Name (optional)', es: 'Nombre (opcional)', de: 'Name (optional)' }[lang],
-      show: { en: 'Show', es: 'Mostrar', de: 'Anzeigen' }[lang],
+      device: { en: 'Dishwasher', es: 'Lavavajillas', de: 'Geschirrspüler', pt: 'Lava-louças' }[lang],
+      name: { en: 'Name (optional)', es: 'Nombre (opcional)', de: 'Name (optional)', pt: 'Nome (opcional)' }[lang],
+      show: { en: 'Show', es: 'Mostrar', de: 'Anzeigen', pt: 'Mostrar' }[lang],
     };
     const hidden = hiddenFrom(this._config);
     const ids = new Set(Object.values(this.hass.entities ?? {})

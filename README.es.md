@@ -1,6 +1,6 @@
 # Bosch Dishwasher
 
-[English](README.md) | **Español** | [Deutsch](README.de.md)
+[English](README.md) | **Español** | [Deutsch](README.de.md) | [Português](README.pt.md)
 
 Integración para Home Assistant **y** tarjeta de Lovelace para lavavajillas Bosch / Siemens / Neff / Balay, por la API en la nube de Home Connect y, si quieres, **directo por tu red local**. Una sola instalación, un dispositivo por lavavajillas y una tarjeta para el panel sin configurar entidades a mano.
 
@@ -17,7 +17,7 @@ La integración **no depende** del componente `home_connect` de Home Assistant: 
 - Una tarjeta de Lovelace que se registra sola como `custom:bosch-dishwasher-card`, con editor visual y selector de dispositivo: no hay que escribir IDs de entidades
 - Conexión local (LAN) opcional con respaldo automático en la nube, más datos de mantención que la nube no entrega
 - Iniciar ahora o con inicio diferido, un evento *terminado / cancelado* para automatizaciones y un aviso de reparación cuando el lavavajillas se cae del WiFi
-- Español, inglés, alemán e italiano
+- Español, inglés, alemán, portugués e italiano
 
 ## Requisitos
 
@@ -76,6 +76,10 @@ hide: [child_lock]                          # opcional: partes que NO se muestra
 La tarjeta gira en torno a un dial que mira hacia adentro de la máquina: el brazo aspersor gira mientras lava, el anillo muestra el avance (o la cuenta regresiva de un inicio diferido) y sale vapor cuando termina. El color del anillo sigue el estado. Alrededor van los indicadores, el consumo previsto, el inicio diferido con un solo deslizador, las opciones y un panel *Detalles* plegable (consumo previsto, cuidado de la máquina, lavados, inicio remoto). Las animaciones respetan la opción *reducir movimiento*.
 
 `hide` acepta: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Todo lo que no se oculta se muestra, así que lo que agreguen versiones nuevas aparece solo. Las configuraciones de v1/v2 (listas `sensors:` / `controls:`) siguen funcionando y se migran la próxima vez que se edite la tarjeta.
+
+## Ícono
+
+La integración agrega su propio juego de íconos, así que el dial se puede usar como ícono en cualquier parte de Home Assistant (paneles del menú lateral, entidades, tarjetas): `bdw:dishwasher`.
 
 ## Entidades
 

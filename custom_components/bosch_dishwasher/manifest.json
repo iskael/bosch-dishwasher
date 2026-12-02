@@ -3,7 +3,7 @@
   "name": "Bosch Dishwasher",
   "codeowners": ["@iskael"],
   "config_flow": true,
-  "dependencies": ["application_credentials", "http", "zeroconf"],
+  "dependencies": ["application_credentials", "frontend", "http", "zeroconf"],
   "dhcp": [
     {"hostname": "balay-*", "macaddress": "68A40E*"},
     {"hostname": "bosch-*", "macaddress": "68A40E*"},
@@ -17,5 +17,5 @@
   "loggers": ["aiohomeconnect"],
   "quality_scale": "bronze",
   "requirements": ["aiohomeconnect>=0.36.0"],
-  "version": "3.1.0"
+  "version": "3.2.0"
 }
