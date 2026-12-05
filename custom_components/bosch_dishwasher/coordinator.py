@@ -163,6 +163,14 @@ class HomeConnectApplianceCoordinator(
         self.data = HomeConnectApplianceData(info=appliance)
         # Set when a LAN connection is configured for this appliance.
         self.local: LocalBridge | None = None
+        # Option definitions by program, so a program the appliance re-sends
+        # (every LAN reconnect sends everything) costs no cloud call.
+        self._options_by_program: dict[
+            ProgramKey, dict[OptionKey, ProgramDefinitionOption]
+        ] = {}
+        # After a 429 the cloud is left alone until Home Connect says it may
+        # be asked again; asking anyway only gets more 429s.
+        self._cloud_paused_until: datetime | None = None
 
     @property
     def local_talking(self) -> bool:
@@ -270,8 +278,34 @@ class HomeConnectApplianceCoordinator(
                 },
             )
 
+    @property
+    def cloud_paused(self) -> bool:
+        """True while Home Connect has rate-limited us."""
+        until = self._cloud_paused_until
+        return until is not None and dt_util.utcnow() < until
+
+    def pause_cloud(self, err: TooManyRequestsError) -> int:
+        delay = err.retry_after or API_DEFAULT_RETRY_AFTER
+        self._cloud_paused_until = dt_util.utcnow() + timedelta(seconds=delay)
+        _LOGGER.warning(
+            "Home Connect rate limit reached; no cloud calls until %s",
+            dt_util.as_local(self._cloud_paused_until).strftime("%Y-%m-%d %H:%M"),
+        )
+        return delay
+
     async def _async_update_data(self) -> HomeConnectApplianceData:
-        """Refresh from the cloud; tolerate a cloud failure while on the LAN."""
+        """Refresh from the cloud; tolerate a cloud failure while on the LAN.
+
+        While the LAN connection is up it already holds the whole state and
+        pushes every change, so the periodic poll leaves the cloud alone.
+        """
+        if self.local_talking and self.data.programs:
+            self._async_track_connectivity()
+            return self.data
+        if self.cloud_paused:
+            if self.local_talking:
+                return self.data
+            raise UpdateFailed("Home Connect rate limit; waiting before asking again")
         try:
             return await self._async_update_from_cloud()
         except UpdateFailed as err:
@@ -298,7 +332,7 @@ class HomeConnectApplianceCoordinator(
             self.config_entry.async_start_reauth(self.hass)
             raise ConfigEntryAuthFailed from err
         except TooManyRequestsError as err:
-            delay = err.retry_after or API_DEFAULT_RETRY_AFTER
+            delay = self.pause_cloud(err)
             raise UpdateFailed(
                 f"Home Connect rate-limited; retry in {delay}s"
             ) from err
@@ -346,7 +380,7 @@ class HomeConnectApplianceCoordinator(
         active_or_selected = all_programs.active or all_programs.selected
         if active_or_selected and active_or_selected.key:
             self.data.options = await self._fetch_program_options(
-                active_or_selected.key
+                active_or_selected.key, fresh=True
             )
             for option in active_or_selected.options or []:
                 event_key = EventKey(option.key)
@@ -372,22 +406,43 @@ class HomeConnectApplianceCoordinator(
         return self.data
 
     async def _fetch_program_options(
-        self, program_key: ProgramKey
+        self, program_key: ProgramKey, *, fresh: bool = False
     ) -> dict[OptionKey, ProgramDefinitionOption]:
-        """Fetch program option definitions."""
+        """Program option definitions, from the cloud only when needed.
+
+        `fresh` (the periodic poll) always asks; a program change asks only
+        for a program not seen before.
+        """
+        known = self._options_by_program.get(program_key)
+        if known is not None and not fresh:
+            return known
+        if self.cloud_paused:
+            return known if known is not None else self.data.options
         try:
             program = await self.client.get_available_program(
                 self.data.info.ha_id, program_key=program_key
             )
+        except TooManyRequestsError as err:
+            self.pause_cloud(err)
+            return known if known is not None else self.data.options
         except HomeConnectError as err:
             # Keep what we had: wiping it would make every option entity
             # unavailable just because the cloud is down.
             _LOGGER.debug("Cannot fetch options for %s: %s", program_key, err)
-            return self.data.options
-        return {opt.key: opt for opt in program.options or []}
+            return known if known is not None else self.data.options
+        options = {opt.key: opt for opt in program.options or []}
+        self._options_by_program[program_key] = options
+        return options
 
-    async def async_apply_event_message(self, message: EventMessage) -> None:
-        """Apply an SSE event message and dispatch listeners."""
+    async def async_apply_event_message(
+        self, message: EventMessage, *, from_lan: bool = False
+    ) -> None:
+        """Apply an event message (cloud SSE or LAN) and dispatch listeners.
+
+        `from_lan`: the LAN connection sends everything it holds each time it
+        connects and every change after that, so nothing it says is a reason
+        to ask the cloud for anything.
+        """
         data = self.data
         touched: set[EventKey] = set()
 
@@ -400,7 +455,10 @@ class HomeConnectApplianceCoordinator(
         if message.type in (EventType.CONNECTED, EventType.PAIRED):
             data.info.connected = True
             self._async_track_connectivity()
-            await self.async_request_refresh()
+            if not self.local_talking:
+                await self.async_request_refresh()
+            else:
+                self.async_update_listeners()
             return
 
         items = self._safe_items(message.data)
@@ -426,6 +484,13 @@ class HomeConnectApplianceCoordinator(
                     touched.add(event_key)
         elif message.type == EventType.NOTIFY:
             program_changed = False
+            programs_before = {
+                key: getattr(data.events.get(key), "value", None)
+                for key in (
+                    EventKey.BSH_COMMON_ROOT_ACTIVE_PROGRAM,
+                    EventKey.BSH_COMMON_ROOT_SELECTED_PROGRAM,
+                )
+            }
             for event in items:
                 setting_key = SettingKey(event.key)
                 if setting_key is not SettingKey.UNKNOWN:
@@ -445,11 +510,11 @@ class HomeConnectApplianceCoordinator(
                 data.events[event_key] = event
                 self._record_computed_timestamp(event_key, event.value)
                 touched.add(event_key)
-                if event_key in (
-                    EventKey.BSH_COMMON_ROOT_ACTIVE_PROGRAM,
-                    EventKey.BSH_COMMON_ROOT_SELECTED_PROGRAM,
-                ):
-                    program_changed = isinstance(event.value, str)
+                if event_key in programs_before:
+                    program_changed = program_changed or (
+                        isinstance(event.value, str)
+                        and event.value != programs_before[event_key]
+                    )
             if program_changed:
                 await self._refresh_options_after_program_change()
         elif message.type == EventType.EVENT:
@@ -476,9 +541,16 @@ class HomeConnectApplianceCoordinator(
         # wrong for the whole cycle. `data` is mutated in place.
         self.async_update_listeners()
 
-        # OperationState transitions are where missed events hurt most
-        # (door shown open while running). Re-sync the full status then.
-        if EventKey.BSH_COMMON_STATUS_OPERATION_STATE in touched:
+        # OperationState transitions are where missed cloud events hurt most
+        # (door shown open while running). Re-sync the full status then —
+        # unless the LAN is up: it misses nothing, and on 2026-12-03/04 a
+        # reconnecting LAN link re-sent OperationState every few seconds and
+        # each one cost a cloud refresh until the daily quota was gone.
+        if (
+            EventKey.BSH_COMMON_STATUS_OPERATION_STATE in touched
+            and not from_lan
+            and not self.local_talking
+        ):
             await self.async_request_refresh()
 
         if touched:
@@ -707,6 +779,8 @@ class HomeConnectRuntimeData:
                 _LOGGER.warning(
                     "Home Connect SSE rate-limited, retrying in %s s", delay
                 )
+                for coordinator in self.appliance_coordinators.values():
+                    coordinator.pause_cloud(err)
                 await asyncio.sleep(delay)
                 resync = True
             except HomeConnectError as err:

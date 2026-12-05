@@ -48,6 +48,7 @@ import contextlib
 import json
 import logging
 import secrets
+import time
 from base64 import urlsafe_b64decode
 from collections.abc import Callable, Coroutine
 from hashlib import sha256
@@ -106,6 +107,16 @@ RESPONSE = "RESPONSE"
 
 RECONNECT_DELAY = 5.0
 RECONNECT_DELAY_UNEXPECTED = 30.0
+
+# A conversation the appliance ends within this long of it opening counts as
+# cut short. An appliance closes an older connection the moment a newer one
+# with the same identity opens, so two connections under one identity cut
+# each other short every few seconds, forever. Each one in a row doubles the
+# wait before the next attempt, up to the ceiling, so whatever is competing
+# is not fought every five seconds all day.
+CUT_SHORT = 60.0
+RECONNECT_DELAY_MAX = 300.0
+CUT_SHORT_WARNING = 3
 
 # How often to ask an appliance whether it is still there, which is what the
 # app's own timers do: it polls every thirty seconds and gives up on one that
@@ -304,6 +315,8 @@ class HcpLink:
         self._written: dict[int, str] = {}
         self._task: asyncio.Task[None] | None = None
         self._complained = False
+        self._opened_at: float | None = None
+        self._cut_short = 0
 
     @property
     def url(self) -> str:
@@ -331,8 +344,10 @@ class HcpLink:
     async def _run(self) -> None:
         while True:
             delay = RECONNECT_DELAY
+            self._opened_at = None
             try:
                 await self._talk()
+                delay = self._after_close()
             except asyncio.CancelledError:
                 raise
             except (aiohttp.ClientError, HomeConnectError, OSError) as err:
@@ -354,6 +369,23 @@ class HcpLink:
             self._on_connected(False)
             await asyncio.sleep(delay)
 
+    def _after_close(self) -> float:
+        """How long to wait after the appliance closed the conversation."""
+        lasted = (
+            time.monotonic() - self._opened_at if self._opened_at is not None else 0.0
+        )
+        if lasted >= CUT_SHORT:
+            self._cut_short = 0
+            return RECONNECT_DELAY
+        self._cut_short += 1
+        if self._cut_short == CUT_SHORT_WARNING:
+            _LOGGER.warning(
+                "%s keeps closing the connection right after it opens; is "
+                "something else connected under the same identity? Backing off",
+                self._host,
+            )
+        return min(RECONNECT_DELAY * 2 ** (self._cut_short - 1), RECONNECT_DELAY_MAX)
+
     async def _talk(self) -> None:
         """One conversation, from opening the socket to it going quiet."""
         if self._sealed is not None:
@@ -366,6 +398,7 @@ class HcpLink:
             self.url, heartbeat=PING, **settings
         ) as socket:
             self._socket = socket
+            self._opened_at = time.monotonic()
             self._complained = False
             while True:
                 message = await socket.receive()

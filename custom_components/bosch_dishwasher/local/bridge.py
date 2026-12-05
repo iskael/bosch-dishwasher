@@ -188,9 +188,12 @@ class LocalBridge:
         self._on_moved = on_moved
         self._identifier = identifier
         self._link: HcpLink | None = None
+        # Bumped on every relink; callbacks from any older link are ignored.
+        self._generation = 0
         self._host: Where | None = None
         self._queue: asyncio.Queue[dict[int, Any]] = asyncio.Queue()
         self._worker: asyncio.Task[None] | None = None
+        self._stopped = False
         self.talking = False
 
     @property
@@ -204,14 +207,19 @@ class LocalBridge:
     def start(self) -> None:
         """Connect to wherever the appliance was last seen or is heard from."""
         if self._worker is None:
-            self._worker = self.coordinator.config_entry.async_create_background_task(
-                self.hass, self._drain(), f"bosch_dishwasher-local-{self.ha_id}"
-            )
+            self._worker = self._spawn(self._drain(), "local")
         self.found()
+
+    def _spawn(self, coro: Any, what: str) -> asyncio.Task[Any]:
+        return self.coordinator.config_entry.async_create_background_task(
+            self.hass, coro, f"bosch_dishwasher-{what}-{self.ha_id}"
+        )
 
     @callback
     def found(self) -> None:
         """The finder heard something; (re)connect if this appliance moved."""
+        if self._stopped:
+            return
         where = self._finder.where(self.ha_id) or self.known.where
         if where is None or where == self._host:
             return
@@ -219,40 +227,56 @@ class LocalBridge:
         if where != self.known.where:
             self.known = replace(self.known, where=where)
             self._on_moved()
-        self.hass.async_create_task(self._relink())
+        self._relink()
 
-    async def _relink(self) -> None:
-        if self._link is not None:
-            await self._link.stop()
+    @callback
+    def _relink(self) -> None:
+        """Replace the link in one synchronous step: never two at once.
+
+        The dishwasher closes an older connection the moment a newer one with
+        the same identity opens. This used to stop the old link with an await
+        and only then create the new one, so two relinks close together could
+        both create a link and orphan one. From 2026-12-03 on, two (later
+        seven) links kicked each other off every 5 s for 17 hours, and every
+        reconnect refreshed from the cloud until Home Connect blocked the
+        account for the day (1000 calls).
+        """
+        old, self._link = self._link, None
+        if old is not None:
+            self._spawn(old.stop(), "hcp-stop")
+        self._generation += 1
+        generation = self._generation
+        if self.talking:
+            self._on_connected(False, generation)
         assert self._host is not None
         self._link = HcpLink(
             async_get_clientsession(self.hass),
             self._host.host,
             self.known.key,
             self.known.iv,
-            on_values=self._on_values,
-            on_connected=self._on_connected,
+            on_values=lambda held: self._on_values(held, generation),
+            on_connected=lambda talking: self._on_connected(talking, generation),
             identifier=self._identifier,
             port=self._host.port,
         )
         _LOGGER.debug("local link to %s at %s", self.ha_id, self._host.host)
-        self._link.start(
-            lambda coro: self.coordinator.config_entry.async_create_background_task(
-                self.hass, coro, f"bosch_dishwasher-hcp-{self.ha_id}"
-            )
-        )
+        self._link.start(lambda coro: self._spawn(coro, "hcp"))
 
     async def stop(self) -> None:
-        if self._link is not None:
-            await self._link.stop()
-            self._link = None
+        self._stopped = True
+        self._generation += 1
+        link, self._link = self._link, None
+        if link is not None:
+            await link.stop()
         if self._worker is not None:
             self._worker.cancel()
             self._worker = None
         self.talking = False
 
     # ---- appliance -> coordinator -------------------------------------
-    def _on_values(self, held: dict[int, Any]) -> None:
+    def _on_values(self, held: dict[int, Any], generation: int) -> None:
+        if generation != self._generation:
+            return
         self._queue.put_nowait(held)
 
     async def _drain(self) -> None:
@@ -272,13 +296,14 @@ class LocalBridge:
         for kind in (EventType.STATUS, EventType.NOTIFY, EventType.EVENT):
             if items := groups.get(kind):
                 await self.coordinator.async_apply_event_message(
-                    EventMessage(ha_id=self.ha_id, type=kind, data=ArrayOfEvents(items))
+                    EventMessage(ha_id=self.ha_id, type=kind, data=ArrayOfEvents(items)),
+                    from_lan=True,
                 )
         if raw and not groups:
             self.coordinator.async_update_listeners()
 
-    def _on_connected(self, talking: bool) -> None:
-        if talking == self.talking:
+    def _on_connected(self, talking: bool, generation: int) -> None:
+        if generation != self._generation or talking == self.talking:
             return
         self.talking = talking
         _LOGGER.info(
