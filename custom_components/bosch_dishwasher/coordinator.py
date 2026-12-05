@@ -760,7 +760,6 @@ class HomeConnectRuntimeData:
         while True:
             try:
                 async for message in self.client.stream_all_events():
-                    backoff = EVENT_STREAM_RECONNECT_DELAY
                     if resync:
                         # Events emitted while the stream was down are not
                         # replayed by Home Connect; pull the full state.
@@ -769,7 +768,21 @@ class HomeConnectRuntimeData:
                             self.appliance_coordinators.values()
                         ):
                             await coordinator.async_request_refresh()
-                    await self._handle_event_message(message)
+                    if message is None:
+                        # aiohomeconnect >= 0.42 yields None once the stream
+                        # is open. Passing it on crashed the listener, so
+                        # from HA 2026.12 the stream reopened every 30 s and
+                        # never delivered an event.
+                        continue
+                    backoff = EVENT_STREAM_RECONNECT_DELAY
+                    try:
+                        await self._handle_event_message(message)
+                    except Exception:  # noqa: BLE001
+                        # One bad message must not tear the stream down:
+                        # every reopen is another call to Home Connect.
+                        _LOGGER.exception(
+                            "Could not handle Home Connect event %s", message
+                        )
             except UnauthorizedError:
                 _LOGGER.warning("Home Connect SSE unauthorized; starting reauth")
                 self.entry.async_start_reauth(self.hass)

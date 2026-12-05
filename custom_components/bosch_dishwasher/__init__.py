@@ -38,7 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 _CARD_REGISTERED_KEY = f"{DOMAIN}_card_registered"
 
 # Matches manifest.json version — bump together.
-_CARD_VERSION = "3.2.1"
+_CARD_VERSION = "3.2.2"
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
