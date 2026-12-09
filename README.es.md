@@ -62,7 +62,15 @@ El código del protocolo local (`local/hcp.py`, `local/iddf.py` y partes de `loc
 
 ## Agregar la tarjeta
 
-Edita un panel → **Agregar tarjeta** → busca **Bosch Dishwasher**. El editor muestra un selector con cada lavavajillas que encontró la integración. Elige uno y listo.
+Edita un panel → **Agregar tarjeta** → abre la pestaña **Por tarjeta** (la pestaña *Por entidad*, que viene por defecto, solo sugiere tarjetas de HA y no la lista) → busca **Bosch Dishwasher**.
+
+El editor no necesita YAML:
+
+1. **Lavavajillas** – elige el tuyo entre los que encontró la integración.
+2. **Nombre** – título opcional; vacío usa el nombre del dispositivo.
+3. **Qué mostrar** y **Botones y opciones** – un interruptor por cada parte de la tarjeta, con una línea que explica qué es. Apaga lo que no quieras; la vista previa de la derecha cambia al instante.
+
+Pulsa **Guardar** y listo.
 
 En YAML:
 
@@ -75,7 +83,7 @@ hide: [child_lock]                          # opcional: partes que NO se muestra
 
 La tarjeta gira en torno a un dial que mira hacia adentro de la máquina: el brazo aspersor gira mientras lava, el anillo muestra el avance (o la cuenta regresiva de un inicio diferido) y sale vapor cuando termina. El color del anillo sigue el estado. Alrededor van los indicadores, el consumo previsto, el inicio diferido con un solo deslizador, las opciones y un panel *Detalles* plegable (consumo previsto, cuidado de la máquina, lavados, inicio remoto). Las animaciones respetan la opción *reducir movimiento*.
 
-`hide` acepta: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Todo lo que no se oculta se muestra, así que lo que agreguen versiones nuevas aparece solo. Las configuraciones de v1/v2 (listas `sensors:` / `controls:`) siguen funcionando y se migran la próxima vez que se edite la tarjeta.
+`hide` acepta: `status`, `phase`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Todo lo que no se oculta se muestra, así que lo que agreguen versiones nuevas aparece solo. Las configuraciones de v1/v2 (listas `sensors:` / `controls:`) siguen funcionando y se migran la próxima vez que se edite la tarjeta.
 
 ## Ícono
 
@@ -91,7 +99,7 @@ Lo más útil para automatizaciones:
 - `sensor.*_operation_state`, `sensor.*_door`, `sensor.*_remaining_time` (hora de término)
 - `button.*_start_program` + `number.*_start_delay` (minutos de espera; 0 = ahora)
 - `sensor.*_connection`: `local` / `cloud` / `offline`
-- Solo por red local: `sensor.*_machine_care_in`, `sensor.*_programs_started` y avisos como `binary_sensor.*_salt_empty`, `*_check_filter`, `*_aqua_stop`
+- Solo por red local: `sensor.*_program_phase` (prelavado, lavado, enjuague final o secado mientras corre un programa; `none` el resto del tiempo), `sensor.*_machine_care_in`, `sensor.*_programs_started` y avisos como `binary_sensor.*_salt_empty`, `*_check_filter`, `*_aqua_stop`
 
 Si el lavavajillas pasa 2 horas sin responder, aparece un aviso en *Configuración → Reparaciones*, que se borra solo al reconectarse.
 

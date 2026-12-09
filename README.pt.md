@@ -62,7 +62,15 @@ O código do protocolo local (`local/hcp.py`, `local/iddf.py` e partes de `local
 
 ## Adicionar o cartão
 
-Edite um painel → **Adicionar cartão** → procure **Bosch Dishwasher**. O editor mostra um seletor com cada lava-louças que a integração encontrou. Escolha uma e pronto.
+Edite um painel → **Adicionar cartão** → abra a aba **Por cartão** (a aba padrão *Por entidade* só sugere cartões do HA e não o lista) → procure **Bosch Dishwasher**.
+
+O editor não precisa de YAML:
+
+1. **Lava-louças** – escolha a sua entre as que a integração encontrou.
+2. **Nome** – título opcional; vazio usa o nome do dispositivo.
+3. **O que mostrar** e **Botões e opções** – um interruptor para cada parte do cartão, com uma linha explicando o que é. Desligue o que não quiser; a pré-visualização à direita muda na hora.
+
+Clique em **Salvar**. Pronto.
 
 Em YAML:
 
@@ -75,7 +83,7 @@ hide: [child_lock]                          # opcional: partes que NÃO são mos
 
 O cartão gira em torno de um mostrador que olha para dentro da máquina: o braço aspersor gira enquanto lava, o anel mostra o progresso (ou a contagem regressiva de um início programado) e sai vapor quando termina. A cor do anel acompanha o estado. Em volta ficam os indicadores, o consumo previsto, o início programado com um único controle deslizante, as opções e um painel *Detalhes* recolhível (consumo previsto, cuidado da máquina, lavagens, início remoto). As animações respeitam a opção *reduzir movimento*.
 
-`hide` aceita: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Tudo o que não é ocultado é mostrado, então o que versões novas adicionarem aparece sozinho. As configurações da v1/v2 (listas `sensors:` / `controls:`) continuam funcionando e são migradas na próxima vez que o cartão for editado.
+`hide` aceita: `status`, `phase`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Tudo o que não é ocultado é mostrado, então o que versões novas adicionarem aparece sozinho. As configurações da v1/v2 (listas `sensors:` / `controls:`) continuam funcionando e são migradas na próxima vez que o cartão for editado.
 
 ## Ícone
 
@@ -91,7 +99,7 @@ O mais útil para automações:
 - `sensor.*_operation_state`, `sensor.*_door`, `sensor.*_remaining_time` (hora de término)
 - `button.*_start_program` + `number.*_start_delay` (minutos de espera; 0 = agora)
 - `sensor.*_connection`: `local` / `cloud` / `offline`
-- Só pela rede local: contagem regressiva do cuidado da máquina, programas iniciados e avisos como sem sal, verificar filtro, Aqua-Stop
+- Só pela rede local: `sensor.*_program_phase` (pré-lavagem, lavagem, enxágue ou secagem enquanto um programa roda; `none` no resto do tempo), contagem regressiva do cuidado da máquina, programas iniciados e avisos como sem sal, verificar filtro, Aqua-Stop
 
 Se a lava-louças passar 2 horas sem responder, aparece um aviso em *Configurações → Reparos*, que some sozinho quando ela se reconecta.
 

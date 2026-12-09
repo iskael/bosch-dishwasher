@@ -14,7 +14,7 @@ This integration **does not depend on** Home Assistant's core `home_connect` com
 
 - A `bosch_dishwasher` integration that discovers every dishwasher on your Home Connect account and creates one device per appliance
 - Full Home Connect entity coverage: power, child lock, all 9 option switches (Intensiv Zone, Brilliance Dry, VarioSpeed+, Silence on Demand, Half Load, Extra Dry, Hygiene+, Eco Dry, Zeolite Dry), program selectors, door, operation state, progress, remaining time, salt / rinse-aid warnings, remote control flags, open / pause / resume / stop buttons
-- A Lovelace card auto-registered as `custom:bosch-dishwasher-card` with a GUI device-picker editor — no entity-id typing
+- A Lovelace card auto-registered as `custom:bosch-dishwasher-card` with a point-and-click editor — no entity-id typing, no YAML
 - Optional local (LAN) connection with automatic cloud fallback, plus maintenance data the cloud never exposes
 - Start now or delayed, a *finished / aborted* event for automations, and a repair notice when the dishwasher drops off Wi-Fi
 - English, Spanish, German, Portuguese and Italian
@@ -63,7 +63,15 @@ The LAN protocol code (`local/hcp.py`, `local/iddf.py`, and parts of `local/auth
 
 ## Adding the card
 
-Edit a dashboard → **Add card** → search for **Bosch Dishwasher Card**. The GUI editor shows a device picker with every dishwasher the integration discovered. Pick one. Done.
+Edit a dashboard → **Add card** → open the **By card** tab (the default *By entity* tab only suggests built-in cards, so it will not list this one) → search for **Bosch Dishwasher**.
+
+The editor needs no YAML:
+
+1. **Dishwasher** – pick yours from the list of dishwashers the integration found.
+2. **Name** – optional title; empty uses the device name.
+3. **What to show** and **Buttons and options** – one switch per part of the card, each with a one-line explanation. Switch off what you do not want; the preview on the right updates as you go.
+
+Click **Save**. Done.
 
 YAML equivalent:
 
@@ -76,7 +84,7 @@ hide: [child_lock]                          # optional: parts NOT to show
 
 The card is built around a dial looking into the machine: the spray arm turns while it washes, the ring shows progress (or the countdown to a delayed start) and steam rises when it is done. The ring colour follows the state. Status chips, energy / water forecast, a one-slider delayed start, option toggles and a collapsible *Details* panel (forecasts, machine care, washes, remote start) sit around it. Animations respect *reduce motion*.
 
-`hide` accepts: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Anything not hidden is shown, so features added in later versions appear by themselves. Configs from v1/v2 (`sensors:` / `controls:` lists) keep working and are migrated the next time the card is edited.
+`hide` accepts: `status`, `phase`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Anything not hidden is shown, so features added in later versions appear by themselves. Configs from v1/v2 (`sensors:` / `controls:` lists) keep working and are migrated the next time the card is edited.
 
 ## Icon
 
@@ -126,6 +134,7 @@ All entity labels are translated via `translation_key` so language follows your 
 | `sensor` | `transport` | `local` / `cloud` / `offline` |
 | `sensor` | `machine_care_remaining_runs` | Runs left until machine care (LAN only) |
 | `sensor` | `programs_started` | Total programs started (LAN only) |
+| `sensor` | `program_phase` | `none` / `pre_rinse` / `main_wash` / `final_rinse` / `drying` while a program runs (LAN only; `none` otherwise) |
 | `binary_sensor` | `aqua_stop`, `salt_lack`, `rinse_aid_lack`, `check_filter`, `drain_pump_blocked`, `draining_not_possible`, `waterheater_calcified`, `low_water_pressure`, `internal_error`, `machine_care_reminder`, `machine_care_filter_reminder`, `filter_cleaning_reminder` | Problems and reminders (LAN only; created when the dishwasher describes them) |
 
 If the dishwasher stays unreachable for 2 hours, a repair issue is raised under *Settings → Repairs*; it clears itself when the appliance reconnects.

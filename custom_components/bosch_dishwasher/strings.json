@@ -181,7 +181,17 @@
         "name": "Machine care in",
         "unit_of_measurement": "runs"
       },
-      "programs_started": {"name": "Programs started"}
+      "programs_started": {"name": "Programs started"},
+      "program_phase": {
+        "name": "Programme phase",
+        "state": {
+          "none": "None",
+          "pre_rinse": "Pre-rinse",
+          "main_wash": "Main wash",
+          "final_rinse": "Final rinse",
+          "drying": "Drying"
+        }
+      }
     },
     "switch": {
       "power": {"name": "Power"},

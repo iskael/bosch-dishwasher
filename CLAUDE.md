@@ -65,6 +65,20 @@ The card's one visual idea: a brushed-steel bezel (CSS conic gradient, masked to
 - Config is a `hide` list (`hiddenFrom()`), so new parts show by default; legacy `sensors`/`controls` are read and migrated by the editor.
 - `dev/test.html` stubs `<ha-icon>` with the MDI webfont (linked in the document head too — `@font-face` inside a shadow root is ignored).
 
+## Program phase (v3.3)
+
+`sensor.{prefix}_program_phase` (`none | pre_rinse | main_wash | final_rinse | drying`) exists **only on the local connection** (the key `Dishcare.Dishwasher.Status.ProgramPhase` is not in aiohomeconnect, so it travels in `coordinator.data.raw`, see `RAW_SENSORS` in `sensor.py`). The appliance keeps reporting its last phase after the wash ends, so the sensor says `none` unless the operation state is run/pause/action required. In the card, `_renderPhases()` draws a 4-step bar in the running panel and `_phaseName()` goes under the minutes in the dial; with no sensor (cloud only) or an unusable value neither draws and the layout is unchanged. Hide key: `phase`.
+
+## Editor (v3.3)
+
+`BoschDishwasherCardEditor` is a thin wrapper over `<ha-form>` (HA's schema form): a device selector filtered to this integration, a text field for the name, and one boolean per `HIDEABLE` entry (`show_<key>`), in two expandable groups (`group: 'info' | 'controls'`). It converts back to the stored shape (`device`, `name`, `hide: [...]`), so YAML configs keep working. Labels/help come from `I18N[lang]` (`ed_*`, `hide_<key>`, `hide_<key>_help`). Do **not** go back to hand-made `ha-textfield`/`ha-device-picker`: `ha-textfield` stopped rendering in recent HA and the name field silently disappeared. To add a hideable part: add it to `HIDEABLE`, add `hide_<key>` + `hide_<key>_help` in all four languages, and guard its render with `this._shown(key)`.
+
+To try the editor against a real HA without installing anything, load the dashboard in edit mode with a headless browser and intercept `**/api/bosch_dishwasher/card.js*` to serve the local bundle.
+
+## Times
+
+`_clock(date)` follows the HA profile: `hass.locale.time_format` (`12` / `24` / `language` / `system`) and `time_zone` (`local` / `server` → `hass.config.time_zone`). Use it for every time of day; never call `toLocaleTimeString` directly.
+
 ## Consumed entities (verified against live HA)
 
 The card expects these entities on `sensor.{prefix}_*` / `switch.{prefix}_*` / etc.:
@@ -81,6 +95,7 @@ The card expects these entities on `sensor.{prefix}_*` / `switch.{prefix}_*` / e
 | `sensor` | `door` | `'open'` / `'closed'` |
 | `sensor` | `operation_state` | `'run'` / `'ready'` / `'finished'` / `'aborting'` / ... |
 | `sensor` | `program_progress` | 0–100 or `'unavailable'` |
+| `sensor` | `program_phase` | local connection only; `none` outside a run |
 | `sensor` | `program_finish_time` | human-readable string or `'unavailable'` |
 | `sensor` | `salt_nearly_empty` | `'on'` → warning |
 | `sensor` | `rinse_aid_nearly_empty` | `'on'` → warning |

@@ -62,7 +62,15 @@ Der Code des lokalen Protokolls (`local/hcp.py`, `local/iddf.py` sowie Teile von
 
 ## Karte hinzufügen
 
-Dashboard bearbeiten → **Karte hinzufügen** → nach **Bosch Dishwasher** suchen. Der Editor zeigt eine Auswahl aller Geschirrspüler, die die Integration gefunden hat. Einen wählen, fertig.
+Dashboard bearbeiten → **Karte hinzufügen** → den Tab **Nach Karte** öffnen (der Standard-Tab *Nach Entität* schlägt nur eingebaute Karten vor und listet diese nicht) → nach **Bosch Dishwasher** suchen.
+
+Der Editor braucht kein YAML:
+
+1. **Geschirrspüler** – deinen aus der Liste der gefundenen Geräte wählen.
+2. **Name** – optionaler Titel; leer nutzt den Gerätenamen.
+3. **Was angezeigt wird** und **Tasten und Optionen** – ein Schalter pro Teil der Karte, jeweils mit einer Zeile Erklärung. Abschalten, was du nicht willst; die Vorschau rechts aktualisiert sich sofort.
+
+Auf **Speichern** klicken. Fertig.
 
 Als YAML:
 
@@ -75,7 +83,7 @@ hide: [child_lock]                           # optional: Teile, die NICHT angeze
 
 Die Karte ist um ein Zifferblatt herum aufgebaut, das ins Innere der Maschine schaut: Der Sprüharm dreht sich beim Spülen, der Ring zeigt den Fortschritt (oder den Countdown einer Startzeitvorwahl), und wenn das Programm fertig ist, steigt Dampf auf. Die Farbe des Rings folgt dem Zustand. Darum herum liegen Statusanzeigen, die Energie-/Wasserprognose, die Startzeitvorwahl mit einem einzigen Schieberegler, die Optionen und ein ausklappbares Feld *Details* (Prognosen, Maschinenpflege, Spülgänge, Fernstart). Die Animationen respektieren *Bewegung reduzieren*.
 
-`hide` akzeptiert: `status`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Alles, was nicht ausgeblendet ist, wird angezeigt – Neues aus späteren Versionen erscheint also von selbst. Konfigurationen aus v1/v2 (Listen `sensors:` / `controls:`) funktionieren weiter und werden beim nächsten Bearbeiten der Karte umgestellt.
+`hide` akzeptiert: `status`, `phase`, `forecast`, `delay`, `details`, `power`, `vario_speed`, `silence_on_demand`, `extra_dry`, `half_load`, `child_lock`. Alles, was nicht ausgeblendet ist, wird angezeigt – Neues aus späteren Versionen erscheint also von selbst. Konfigurationen aus v1/v2 (Listen `sensors:` / `controls:`) funktionieren weiter und werden beim nächsten Bearbeiten der Karte umgestellt.
 
 ## Symbol
 
@@ -91,7 +99,7 @@ Am nützlichsten für Automationen:
 - `sensor.*_operation_state`, `sensor.*_door`, `sensor.*_remaining_time` (Endzeit)
 - `button.*_start_program` + `number.*_start_delay` (Wartezeit in Minuten; 0 = sofort)
 - `sensor.*_connection`: `local` / `cloud` / `offline`
-- Nur lokal: Countdown zur Maschinenpflege, gestartete Programme und Hinweise wie Salz leer, Filter prüfen, Aqua-Stop
+- Nur lokal: `sensor.*_program_phase` (Vorspülen, Spülen, Klarspülen oder Trocknen während eines Programms; sonst `none`), Countdown zur Maschinenpflege, gestartete Programme und Hinweise wie Salz leer, Filter prüfen, Aqua-Stop
 
 Ist der Geschirrspüler 2 Stunden lang nicht erreichbar, erscheint ein Hinweis unter *Einstellungen → Reparaturen*; er verschwindet von selbst, sobald das Gerät wieder verbunden ist.
 

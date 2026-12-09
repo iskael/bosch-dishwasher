@@ -173,7 +173,17 @@
         "name": "Cura della macchina tra",
         "unit_of_measurement": "lavaggi"
       },
-      "programs_started": {"name": "Programmi avviati"}
+      "programs_started": {"name": "Programmi avviati"},
+      "program_phase": {
+        "name": "Fase del programma",
+        "state": {
+          "none": "Nessuna",
+          "pre_rinse": "Prelavaggio",
+          "main_wash": "Lavaggio",
+          "final_rinse": "Risciacquo finale",
+          "drying": "Asciugatura"
+        }
+      }
     },
     "switch": {
       "power": {"name": "Alimentazione"},

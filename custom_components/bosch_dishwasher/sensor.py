@@ -39,6 +39,9 @@ class HomeConnectSensorEntityDescription(SensorEntityDescription):
 
     appliance_status: bool = False
     raw: bool = False
+    # Only meaningful while a programme is under way: the appliance keeps
+    # reporting its last value afterwards (Drying stays "Drying" for hours).
+    while_running: bool = False
 
 
 TRANSPORT_SENSOR = HomeConnectSensorEntityDescription(
@@ -49,8 +52,21 @@ TRANSPORT_SENSOR = HomeConnectSensorEntityDescription(
     icon="mdi:lan-connect",
 )
 
+# What the wash is doing, in the order a programme goes through it. "none" is
+# also what the sensor says when no programme is under way.
+PROGRAM_PHASE_OPTIONS = ["none", "pre_rinse", "main_wash", "final_rinse", "drying"]
+
 # Readings the appliance only reports on the LAN (created when described).
 RAW_SENSORS: tuple[HomeConnectSensorEntityDescription, ...] = (
+    HomeConnectSensorEntityDescription(
+        key="Dishcare.Dishwasher.Status.ProgramPhase",
+        translation_key="program_phase",
+        device_class=SensorDeviceClass.ENUM,
+        options=PROGRAM_PHASE_OPTIONS,
+        icon="mdi:progress-wrench",
+        raw=True,
+        while_running=True,
+    ),
     HomeConnectSensorEntityDescription(
         key="Dishcare.Dishwasher.Status.MachineCareReminder.RemainingProgramRuns",
         translation_key="machine_care_remaining_runs",
@@ -184,6 +200,18 @@ class HomeConnectSensor(HomeConnectEntity, SensorEntity):
 
         if desc.raw:
             value = self.appliance.raw.get(key)
+            if desc.options is not None:
+                # An enumeration read on the LAN: 'Dishcare.…ProgramPhase.PreRinse'
+                # becomes 'pre_rinse'.
+                slug = self._enum_from_bsh(value)
+                if slug is not None and desc.while_running and self._op_state() not in (
+                    BSH_OPERATION_STATE_RUN,
+                    BSH_OPERATION_STATE_PAUSE,
+                    BSH_OPERATION_STATE_ACTION_REQUIRED,
+                ):
+                    slug = "none"
+                self._attr_native_value = slug if slug in desc.options else None
+                return
             self._attr_native_value = value if isinstance(value, (int, float)) else None
             return
 

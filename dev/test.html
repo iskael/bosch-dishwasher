@@ -19,6 +19,12 @@
   <button onclick="setState('idle_delay')">Idle +3h</button>
   <button onclick="setState('idle_door')">Idle door open</button>
   <button onclick="setState('running')">Running</button>
+  <button onclick="setState('run_pre')">… pre-rinse</button>
+  <button onclick="setState('run_main')">… main wash</button>
+  <button onclick="setState('run_final')">… final rinse</button>
+  <button onclick="setState('run_dry')">… drying</button>
+  <button onclick="setState('run_nophase')">… no phase (cloud)</button>
+  <button onclick="setState('run_stale')">Ready, stale 'drying'</button>
   <button onclick="setState('delayed')">Delayed</button>
   <button onclick="setState('finished')">Finished</button>
   <button onclick="setState('warnings')">Warnings</button>
@@ -64,6 +70,7 @@
     ['sensor', 'energy_forecast', 'energy_forecast'], ['sensor', 'water_forecast', 'water_forecast'],
     ['sensor', 'connection', 'transport'], ['sensor', 'machine_care_in', 'machine_care_remaining_runs'],
     ['sensor', 'programs_started', 'programs_started'],
+    ['sensor', 'program_phase', 'program_phase'],
     ['binary_sensor', 'salt_empty', 'salt_lack'], ['binary_sensor', 'check_filter', 'check_filter'],
   ];
   const DEV = 'dev_main';
@@ -86,9 +93,15 @@
     'sensor.lavaplatos_energy_forecast': '63', 'sensor.lavaplatos_water_forecast': '65',
     'sensor.lavaplatos_connection': 'local', 'sensor.lavaplatos_machine_care_in': '11',
     'sensor.lavaplatos_programs_started': '217',
+    'sensor.lavaplatos_program_phase': 'none',
     'binary_sensor.lavaplatos_salt_empty': ['off', { friendly_name: 'Lavaplatos Sin sal' }],
     'binary_sensor.lavaplatos_check_filter': ['off', { friendly_name: 'Lavaplatos Revisar filtro' }],
   };
+  const runAt = (phase, progress, minLeft) => ({
+    'sensor.lavaplatos_operation_state': 'run', 'select.lavaplatos_active_program': P + 'mixed_load',
+    'sensor.lavaplatos_program_progress': String(progress), 'sensor.lavaplatos_remaining_time': iso(minLeft),
+    'switch.lavaplatos_silence_on_demand': 'off', ...(phase ? { 'sensor.lavaplatos_program_phase': phase } : { 'sensor.lavaplatos_program_phase': 'unavailable' }),
+  });
   const SCENARIOS = {
     idle: {},
     idle_delay: { 'number.lavaplatos_start_delay': '180' },
@@ -96,6 +109,12 @@
     running: () => ({ 'sensor.lavaplatos_operation_state': 'run', 'select.lavaplatos_active_program': P + 'mixed_load',
       'sensor.lavaplatos_program_progress': '62', 'sensor.lavaplatos_remaining_time': iso(47),
       'switch.lavaplatos_silence_on_demand': 'off' }),
+    run_pre:   () => runAt('pre_rinse', 8, 118),
+    run_main:  () => runAt('main_wash', 37, 84),
+    run_final: () => runAt('final_rinse', 82, 24),
+    run_dry:   () => runAt('drying', 94, 9),
+    run_nophase: () => { const o = runAt(null, 62, 47); return o; },
+    run_stale: { 'sensor.lavaplatos_program_phase': 'none' },
     delayed: () => ({ 'sensor.lavaplatos_operation_state': 'delayed_start', 'sensor.lavaplatos_scheduled_start': iso(150) }),
     finished: { 'sensor.lavaplatos_operation_state': 'finished', 'sensor.lavaplatos_program_progress': '100' },
     warnings: { 'binary_sensor.lavaplatos_salt_nearly_empty': 'on', 'binary_sensor.lavaplatos_salt_empty': ['on', { friendly_name: 'Lavaplatos Sin sal' }],
@@ -118,7 +137,10 @@
     }
     return {
       states, entities, devices: { [DEV]: { id: DEV, name: 'Lavavajillas', name_by_user: null } },
-      locale: { language: new URLSearchParams(location.search).get('lang') || 'es' },
+      locale: { language: new URLSearchParams(location.search).get('lang') || 'es',
+                time_format: new URLSearchParams(location.search).get('tf') || 'language',
+                time_zone: new URLSearchParams(location.search).get('tz') || 'local' },
+      config: { time_zone: 'America/Santiago' },
       callService(d, s, data) { console.log('callService:', d, s, JSON.stringify(data)); },
     };
   }

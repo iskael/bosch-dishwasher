@@ -173,7 +173,17 @@
         "name": "Cuidado de la máquina en",
         "unit_of_measurement": "lavados"
       },
-      "programs_started": {"name": "Programas iniciados"}
+      "programs_started": {"name": "Programas iniciados"},
+      "program_phase": {
+        "name": "Fase del programa",
+        "state": {
+          "none": "Ninguna",
+          "pre_rinse": "Prelavado",
+          "main_wash": "Lavado",
+          "final_rinse": "Enjuague final",
+          "drying": "Secado"
+        }
+      }
     },
     "switch": {
       "power": {"name": "Encendido"},

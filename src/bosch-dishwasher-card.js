@@ -39,6 +39,30 @@ const I18N = {
     why_program: 'Pick a program', why_offline: 'The dishwasher is offline',
     turbo: 'Speed', silence: 'Silence', extra_dry: 'Extra dry', half_load: 'Half load', child_lock: 'Child lock',
     power: 'Power', check: 'Check', pick_device: 'Open the editor and pick a Bosch dishwasher.',
+    phase: 'Program phase',
+    phase_pre_rinse: 'Pre-rinse',
+    phase_main_wash: 'Wash',
+    phase_final_rinse: 'Rinse',
+    phase_drying: 'Dry',
+    ed_device: 'Dishwasher',
+    ed_device_help: 'The dishwasher this card shows and controls.',
+    ed_name: 'Name',
+    ed_name_help: 'Title at the top of the card. Leave it empty to use the device name.',
+    ed_group_info: 'What to show',
+    ed_group_controls: 'Buttons and options',
+    ed_none: 'No Bosch dishwasher found. Add the Bosch Dishwasher integration under Settings → Devices & services, then come back here.',
+    hide_status: 'Status chips',
+    hide_status_help: 'Door, salt, rinse aid, connection and any warning.',
+    hide_phase: 'Program phase',
+    hide_phase_help: 'Pre-rinse, wash, rinse, dry while a program runs. Needs the local network connection.',
+    hide_forecast: 'Energy and water forecast',
+    hide_forecast_help: 'What the selected program is expected to use.',
+    hide_details: 'Details',
+    hide_details_help: 'Machine care, wash count and other extras, folded away.',
+    hide_power: 'Power button',
+    hide_power_help: 'Turns the dishwasher on and off.',
+    hide_delay: 'Delayed start',
+    hide_delay_help: 'Slider to start the program later (up to 12 h).',
   },
   es: {
     ready: 'Listo', off: 'Apagado', running: 'Lavando', paused: 'En pausa', delayed: 'Esperando para iniciar',
@@ -56,6 +80,30 @@ const I18N = {
     why_program: 'Elige un programa', why_offline: 'El lavavajillas está sin conexión',
     turbo: 'Rápido', silence: 'Silencio', extra_dry: 'Extra seco', half_load: 'Media carga', child_lock: 'Bloqueo',
     power: 'Encendido', check: 'Revisar', pick_device: 'Abre el editor y elige un lavavajillas Bosch.',
+    phase: 'Fase del programa',
+    phase_pre_rinse: 'Prelavado',
+    phase_main_wash: 'Lavado',
+    phase_final_rinse: 'Enjuague',
+    phase_drying: 'Secado',
+    ed_device: 'Lavavajillas',
+    ed_device_help: 'El lavavajillas que muestra y controla esta tarjeta.',
+    ed_name: 'Nombre',
+    ed_name_help: 'Título en la parte de arriba de la tarjeta. Déjalo vacío para usar el nombre del dispositivo.',
+    ed_group_info: 'Qué mostrar',
+    ed_group_controls: 'Botones y opciones',
+    ed_none: 'No se encontró ningún lavavajillas Bosch. Agrega la integración Bosch Dishwasher en Ajustes → Dispositivos y servicios y vuelve aquí.',
+    hide_status: 'Indicadores',
+    hide_status_help: 'Puerta, sal, abrillantador, conexión y cualquier aviso.',
+    hide_phase: 'Fase del programa',
+    hide_phase_help: 'Prelavado, lavado, enjuague y secado mientras corre un programa. Requiere la conexión por red local.',
+    hide_forecast: 'Consumo previsto de energía y agua',
+    hide_forecast_help: 'Lo que se espera que gaste el programa elegido.',
+    hide_details: 'Detalles',
+    hide_details_help: 'Cuidado de la máquina, contador de lavados y otros datos, plegados.',
+    hide_power: 'Botón de encendido',
+    hide_power_help: 'Enciende y apaga el lavavajillas.',
+    hide_delay: 'Inicio diferido',
+    hide_delay_help: 'Deslizador para iniciar el programa más tarde (hasta 12 h).',
   },
   de: {
     ready: 'Bereit', off: 'Aus', running: 'Spült', paused: 'Pausiert', delayed: 'Wartet auf Start',
@@ -73,6 +121,30 @@ const I18N = {
     why_program: 'Programm wählen', why_offline: 'Der Geschirrspüler ist offline',
     turbo: 'Schnell', silence: 'Leise', extra_dry: 'Extra trocken', half_load: 'Halbe Beladung', child_lock: 'Kindersicherung',
     power: 'Ein/Aus', check: 'Prüfen', pick_device: 'Öffne den Editor und wähle einen Bosch-Geschirrspüler.',
+    phase: 'Programmphase',
+    phase_pre_rinse: 'Vorspülen',
+    phase_main_wash: 'Spülen',
+    phase_final_rinse: 'Klarspülen',
+    phase_drying: 'Trocknen',
+    ed_device: 'Geschirrspüler',
+    ed_device_help: 'Der Geschirrspüler, den diese Karte anzeigt und steuert.',
+    ed_name: 'Name',
+    ed_name_help: 'Titel oben auf der Karte. Leer lassen, um den Gerätenamen zu verwenden.',
+    ed_group_info: 'Was angezeigt wird',
+    ed_group_controls: 'Tasten und Optionen',
+    ed_none: 'Kein Bosch-Geschirrspüler gefunden. Füge die Integration Bosch Dishwasher unter Einstellungen → Geräte & Dienste hinzu und komm dann hierher zurück.',
+    hide_status: 'Statusanzeigen',
+    hide_status_help: 'Tür, Salz, Klarspüler, Verbindung und Warnungen.',
+    hide_phase: 'Programmphase',
+    hide_phase_help: 'Vorspülen, Spülen, Klarspülen, Trocknen während eines Programms. Benötigt die lokale Netzwerkverbindung.',
+    hide_forecast: 'Energie- und Wasserprognose',
+    hide_forecast_help: 'Was das gewählte Programm voraussichtlich verbraucht.',
+    hide_details: 'Details',
+    hide_details_help: 'Maschinenpflege, Spülgangzähler und weitere Angaben, eingeklappt.',
+    hide_power: 'Ein/Aus-Taste',
+    hide_power_help: 'Schaltet den Geschirrspüler ein und aus.',
+    hide_delay: 'Startzeitvorwahl',
+    hide_delay_help: 'Schieberegler, um das Programm später zu starten (bis 12 Std.).',
   },
   pt: {
     ready: 'Pronta', off: 'Desligada', running: 'Lavando', paused: 'Pausada', delayed: 'Aguardando o início',
@@ -90,6 +162,30 @@ const I18N = {
     why_program: 'Escolha um programa', why_offline: 'A lava-louças está sem conexão',
     turbo: 'Rápido', silence: 'Silêncio', extra_dry: 'Extra seco', half_load: 'Meia carga', child_lock: 'Trava infantil',
     power: 'Liga/desliga', check: 'Verificar', pick_device: 'Abra o editor e escolha uma lava-louças Bosch.',
+    phase: 'Fase do programa',
+    phase_pre_rinse: 'Pré-lavagem',
+    phase_main_wash: 'Lavagem',
+    phase_final_rinse: 'Enxágue',
+    phase_drying: 'Secagem',
+    ed_device: 'Lava-louças',
+    ed_device_help: 'A lava-louças que este cartão mostra e controla.',
+    ed_name: 'Nome',
+    ed_name_help: 'Título no topo do cartão. Deixe vazio para usar o nome do dispositivo.',
+    ed_group_info: 'O que mostrar',
+    ed_group_controls: 'Botões e opções',
+    ed_none: 'Nenhuma lava-louças Bosch encontrada. Adicione a integração Bosch Dishwasher em Configurações → Dispositivos e serviços e volte aqui.',
+    hide_status: 'Indicadores',
+    hide_status_help: 'Porta, sal, abrilhantador, conexão e qualquer aviso.',
+    hide_phase: 'Fase do programa',
+    hide_phase_help: 'Pré-lavagem, lavagem, enxágue e secagem enquanto um programa roda. Requer a conexão pela rede local.',
+    hide_forecast: 'Consumo previsto de energia e água',
+    hide_forecast_help: 'O que o programa escolhido deve gastar.',
+    hide_details: 'Detalhes',
+    hide_details_help: 'Cuidado da máquina, contador de lavagens e outros dados, recolhidos.',
+    hide_power: 'Botão liga/desliga',
+    hide_power_help: 'Liga e desliga a lava-louças.',
+    hide_delay: 'Início programado',
+    hide_delay_help: 'Controle deslizante para iniciar o programa mais tarde (até 12 h).',
   },
 };
 
@@ -135,6 +231,7 @@ const CAPABILITIES = {
   door:              { domain: 'sensor',        tk: 'door_state' },
   operation_state:   { domain: 'sensor',        tk: 'operation_state' },
   progress:          { domain: 'sensor',        tk: 'program_progress' },
+  phase:             { domain: 'sensor',        tk: 'program_phase' },
   finish_time:       { domain: 'sensor',        tk: 'remaining_program_time' },
   start_time:        { domain: 'sensor',        tk: 'start_in_relative' },
   salt:              { domain: 'binary_sensor', tk: 'salt_nearly_empty' },
@@ -166,14 +263,18 @@ const OPTION_TOGGLES = [
   { key: 'child_lock',        icon: 'mdi:lock-outline',        label: 'child_lock' },
 ];
 
-// What the editor can hide. Anything not listed in `hide` is shown.
+// What the editor can hide. Anything not listed in `hide` is shown. `group`
+// decides which section of the editor it sits in; its label and help text are
+// the `hide_<key>` / `hide_<key>_help` strings (or the control's own name).
+const PHASES = ['pre_rinse', 'main_wash', 'final_rinse', 'drying'];
 const HIDEABLE = [
-  { key: 'status',      label: { en: 'Status chips', es: 'Indicadores', de: 'Statusanzeigen', pt: 'Indicadores' } },
-  { key: 'forecast',    label: { en: 'Energy / water forecast', es: 'Consumo previsto', de: 'Energie-/Wasserprognose', pt: 'Consumo previsto' } },
-  { key: 'delay',       label: { en: 'Delayed start', es: 'Inicio diferido', de: 'Startzeitvorwahl', pt: 'Início programado' } },
-  { key: 'details',     label: { en: 'Details', es: 'Detalles', de: 'Details', pt: 'Detalhes' } },
-  { key: 'power',       label: { en: 'Power button', es: 'Botón de encendido', de: 'Ein/Aus-Taste', pt: 'Botão liga/desliga' } },
-  ...OPTION_TOGGLES.map(o => ({ key: o.key, label: { en: I18N.en[o.label], es: I18N.es[o.label], de: I18N.de[o.label], pt: I18N.pt[o.label] } })),
+  { key: 'status',   group: 'info' },
+  { key: 'phase',    group: 'info' },
+  { key: 'forecast', group: 'info' },
+  { key: 'details',  group: 'info' },
+  { key: 'power',    group: 'controls' },
+  { key: 'delay',    group: 'controls' },
+  ...OPTION_TOGGLES.map(o => ({ key: o.key, group: 'controls', label: o.label })),
 ];
 const DEFAULT_HIDE = ['child_lock'];
 
@@ -283,9 +384,22 @@ class BoschDishwasherCard extends LitElement {
     const slug = key.replace(/^.*_program_/, '');
     return PROGRAM_NAMES[this._lang()][slug] ?? slug.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
   }
+  // A time of day the way this user's Home Assistant profile writes it:
+  // 12 or 24 hours as the profile says (or as its language / the browser
+  // writes them), and on the server's clock if the profile asks for that.
   _clock(date) {
-    const loc = this.hass?.locale?.language || undefined;
-    return date.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    const loc = this.hass?.locale ?? {};
+    const fmt = loc.time_format;
+    const twelve = !fmt || fmt === 'language' || fmt === 'system'
+      ? new Date('January 1, 2023 22:00:00').toLocaleString(fmt === 'system' ? undefined : loc.language).includes('10')
+      : fmt === '12';
+    const zone = loc.time_zone === 'server' ? this.hass?.config?.time_zone : undefined;
+    const opts = { hour: twelve ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: twelve ? 'h12' : 'h23', timeZone: zone };
+    try {
+      return date.toLocaleTimeString(loc.language || undefined, opts);
+    } catch (_err) {   // malformed language tag, or a time zone this browser lacks
+      return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
   }
   _ts(cap) {
     const s = this._s(cap);
@@ -396,7 +510,7 @@ class BoschDishwasherCard extends LitElement {
       return {
         big: min !== null ? (min >= 60 ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}` : `${min}`) : '…',
         unit: min !== null ? (min >= 60 ? this._t('h') : 'min') : null,
-        small: null,
+        small: this._phaseName(),
         ends: end ? this._t('ends_at', { t: this._clock(end) }) : null,
       };
     }
@@ -410,6 +524,26 @@ class BoschDishwasherCard extends LitElement {
     }
     if (phase === 'finished') return { big: '✓', unit: null, small: this._t('can_open') };
     return { big: this._t(phase === 'idle' ? 'ready' : phase), unit: null, small: null, word: true };
+  }
+
+  // Which wash step the appliance says it is in, or -1 when it says none (or
+  // does not say at all: only the local connection reports it).
+  _phaseIndex() {
+    return this._shown('phase') ? PHASES.indexOf(this._s('phase')) : -1;
+  }
+  _phaseName() {
+    const i = this._phaseIndex();
+    return i < 0 ? null : this._t(`phase_${PHASES[i]}`);
+  }
+  _renderPhases() {
+    if (!this._shown('phase') || !this._entityId('phase') || !this._has('phase')) return nothing;
+    const now = this._phaseIndex();
+    return html`<ol class="phases" aria-label=${this._t('phase')}>
+      ${PHASES.map((p, i) => html`
+        <li class=${i < now ? 'done' : i === now ? 'now' : ''} aria-current=${i === now ? 'step' : nothing}>
+          <span class="dot"></span><span class="lbl">${this._t(`phase_${p}`)}</span>
+        </li>`)}
+    </ol>`;
   }
 
   _ringProgress(phase) {
@@ -592,6 +726,7 @@ class BoschDishwasherCard extends LitElement {
             <div class="side">
               ${working ? html`
                 <div class="running-info">
+                  ${this._renderPhases()}
                   ${centre.ends ? html`<p class="ends">${centre.ends}</p>` : nothing}
                   <button class="primary ghost danger" @click=${() => this._call('stop_program', 'press')}>
                     <ha-icon icon="mdi:stop"></ha-icon>${this._t('stop')}</button>
@@ -778,6 +913,30 @@ class BoschDishwasherCard extends LitElement {
     .hint { margin: -4px 0 0; font-size: 12px; color: var(--bd-wait); }
     .running-info { display: flex; flex-direction: column; gap: 12px; }
     .ends { margin: 0; font: 400 22px/1.2 var(--bd-display); }
+    .phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .phases li {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+      font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--bd-muted); min-width: 0;
+    }
+    .phases .lbl { overflow-wrap: anywhere; }
+    .phases li::before {   /* line from the previous step's dot to this one */
+      content: ''; position: absolute; top: 5px; right: 50%; width: 100%; height: 2px; background: var(--bd-line);
+    }
+    .phases li:first-child::before { display: none; }
+    .phases .dot {
+      position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+      background: var(--bd-bg); border: 2px solid var(--bd-line);
+    }
+    .phases li.done::before, .phases li.now::before { background: var(--bd-water); }
+    .phases li.done .dot { background: var(--bd-water); border-color: var(--bd-water); }
+    .phases li.now { color: var(--bd-text); font-weight: 500; }
+    .phases li.now .dot {
+      border-color: var(--bd-water); animation: phase-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes phase-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bd-water) 45%, transparent); }
+      50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--bd-water) 0%, transparent); }
+    }
 
     .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
     .toggle {
@@ -824,70 +983,82 @@ class BoschDishwasherCard extends LitElement {
       .running .arm, .running .jet, .running .shimmer, .finished .steam path { animation: none; }
       .running .jet { opacity: .5; }
       .ring, .details { transition: none; }
+      .phases li.now .dot { animation: none; }
     }
   `;
 }
 
 // ── Editor ───────────────────────────────────────────────────────────────
+// Built on <ha-form>, Home Assistant's own schema-driven form, so every field
+// looks and behaves like the rest of HA and keeps working when HA swaps its
+// internal components (the old hand-made fields were the first thing to break).
+// The stored config keeps its shape (`device`, `name`, `hide: [...]`): the form
+// shows one switch per thing and turns the ones switched off back into `hide`.
+const SHOW = key => `show_${key}`;
+
 class BoschDishwasherCardEditor extends LitElement {
   static properties = { hass: { attribute: false }, _config: { state: true } };
 
   setConfig(config) { this._config = { ...config }; }
-  _lang() { return langOf(this.hass); }
+  _t(key) { const l = langOf(this.hass); return I18N[l][key] ?? I18N.en[key] ?? key; }
 
-  _emit(next) {
-    this._config = next;
-    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next } }));
+  _hasDevices() {
+    return Object.values(this.hass?.entities ?? {}).some(e => e.platform === 'bosch_dishwasher' && e.device_id);
   }
-  _set(field, value) {
-    const next = { ...this._config, [field]: value };
-    if (field === 'name' && !value) delete next.name;
-    this._emit(next);
+
+  _schema() {
+    const group = g => HIDEABLE.filter(h => h.group === g).map(h => ({ name: SHOW(h.key), selector: { boolean: {} } }));
+    return [
+      { name: 'device', required: true, selector: { device: { integration: 'bosch_dishwasher' } } },
+      { name: 'name', selector: { text: {} } },
+      { type: 'expandable', name: '', title: this._t('ed_group_info'), icon: 'mdi:eye-outline', expanded: true, schema: group('info') },
+      { type: 'expandable', name: '', title: this._t('ed_group_controls'), icon: 'mdi:gesture-tap-button', expanded: true, schema: group('controls') },
+    ];
   }
-  _toggleHide(key) {
+
+  _data() {
     const hidden = hiddenFrom(this._config);
-    if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
-    const next = { ...this._config, hide: [...hidden] };
+    const data = { device: this._config.device ?? '', name: this._config.name ?? '' };
+    for (const h of HIDEABLE) data[SHOW(h.key)] = !hidden.has(h.key);
+    return data;
+  }
+
+  _label = schema => {
+    if (schema.name === 'device') return this._t('ed_device');
+    if (schema.name === 'name') return this._t('ed_name');
+    const h = HIDEABLE.find(x => SHOW(x.key) === schema.name);
+    return h ? this._t(h.label ?? `hide_${h.key}`) : schema.title ?? schema.name;
+  };
+  _help = schema => {
+    if (schema.name === 'device') return this._t('ed_device_help');
+    if (schema.name === 'name') return this._t('ed_name_help');
+    const h = HIDEABLE.find(x => SHOW(x.key) === schema.name);
+    return h && !h.label ? this._t(`hide_${h.key}_help`) : undefined;
+  };
+
+  _changed(ev) {
+    ev.stopPropagation();
+    const value = ev.detail.value;
+    const next = { ...this._config, device: value.device };
+    if (value.name) next.name = value.name; else delete next.name;
+    next.hide = HIDEABLE.filter(h => value[SHOW(h.key)] === false).map(h => h.key);
     delete next.sensors; delete next.controls;   // migrate legacy show-lists
-    this._emit(next);
+    this._config = next;
+    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next }, bubbles: true, composed: true }));
   }
 
   render() {
     if (!this.hass || !this._config) return nothing;
-    const lang = this._lang();
-    const L = {
-      device: { en: 'Dishwasher', es: 'Lavavajillas', de: 'Geschirrspüler', pt: 'Lava-louças' }[lang],
-      name: { en: 'Name (optional)', es: 'Nombre (opcional)', de: 'Name (optional)', pt: 'Nome (opcional)' }[lang],
-      show: { en: 'Show', es: 'Mostrar', de: 'Anzeigen', pt: 'Mostrar' }[lang],
-    };
-    const hidden = hiddenFrom(this._config);
-    const ids = new Set(Object.values(this.hass.entities ?? {})
-      .filter(e => e.platform === 'bosch_dishwasher' && e.device_id).map(e => e.device_id));
     return html`
-      <div class="form">
-        <ha-device-picker .hass=${this.hass} .value=${this._config.device ?? ''}
-          .deviceFilter=${d => ids.has(d.id)} label=${L.device}
-          @value-changed=${e => this._set('device', e.detail.value)}></ha-device-picker>
-        <ha-textfield .value=${this._config.name ?? ''} label=${L.name}
-          @input=${e => this._set('name', e.target.value)}></ha-textfield>
-        <p class="title">${L.show}</p>
-        <div class="grid">
-          ${HIDEABLE.map(h => html`
-            <label class="row">
-              <input type="checkbox" .checked=${!hidden.has(h.key)} @change=${() => this._toggleHide(h.key)}>
-              <span>${h.label[lang]}</span>
-            </label>`)}
-        </div>
-      </div>`;
+      ${this._hasDevices() ? nothing : html`<ha-alert alert-type="info">${this._t('ed_none')}</ha-alert>`}
+      <ha-form .hass=${this.hass} .data=${this._data()} .schema=${this._schema()}
+               .computeLabel=${this._label} .computeHelper=${this._help}
+               @value-changed=${this._changed}></ha-form>`;
   }
 
   static styles = css`
-    .form { display: flex; flex-direction: column; gap: 14px; padding: 8px 0; }
-    ha-device-picker, ha-textfield { display: block; width: 100%; }
-    .title { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-    .row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; padding: 4px 0; }
-    .row input { width: 16px; height: 16px; accent-color: var(--primary-color); }
+    :host { display: block; }
+    ha-alert { display: block; margin-bottom: 16px; }
   `;
 }
 

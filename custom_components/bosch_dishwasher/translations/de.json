@@ -173,7 +173,17 @@
         "name": "Maschinenpflege in",
         "unit_of_measurement": "Spülgänge"
       },
-      "programs_started": {"name": "Gestartete Programme"}
+      "programs_started": {"name": "Gestartete Programme"},
+      "program_phase": {
+        "name": "Programmphase",
+        "state": {
+          "none": "Keine",
+          "pre_rinse": "Vorspülen",
+          "main_wash": "Hauptspülgang",
+          "final_rinse": "Klarspülen",
+          "drying": "Trocknen"
+        }
+      }
     },
     "switch": {
       "power": {"name": "Ein/Aus"},
